@@ -30,8 +30,6 @@ public class MainWindowViewModel : BindableBase
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
         SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
         LoadWorkflowCommand = new DelegateCommand(LoadWorkflow);
-        ClearLogCommand = new DelegateCommand(ClearLog);
-        SaveLogCommand = new DelegateCommand(SaveLog, () => !string.IsNullOrEmpty(LogMessages));
 
         LoadAvailableSteps();
     }
@@ -90,8 +88,6 @@ public class MainWindowViewModel : BindableBase
     public ICommand MoveDownCommand { get; }
     public ICommand SaveWorkflowCommand { get; }
     public ICommand LoadWorkflowCommand { get; }
-    public ICommand ClearLogCommand { get; }
-    public ICommand SaveLogCommand { get; }
 
     private void LoadAvailableSteps()
     {
@@ -162,22 +158,12 @@ public class MainWindowViewModel : BindableBase
 
         try
         {
-            AppendLog("=== Workflow Execution Started ===", LogLevel.Info);
+            AppendLog("=== Workflow Execution Started ===\n");
 
-            var results = await _workflowService.ExecuteWorkflowAsync(Steps.ToList(), (msg, level) =>
-            {
-                var vmLevel = level switch
-                {
-                    Services.StepLogLevel.Debug => LogLevel.Debug,
-                    Services.StepLogLevel.Info => LogLevel.Info,
-                    Services.StepLogLevel.Error => LogLevel.Error,
-                    _ => LogLevel.Info
-                };
-                AppendLog(msg, vmLevel);
-            });
+            var results = await _workflowService.ExecuteWorkflowAsync(Steps.ToList(), AppendLog);
 
-            AppendLog("=== Workflow Execution Completed ===", LogLevel.Info);
-            AppendLog($"Total Steps: {results.Count}, Success: {results.Count(r => r)}, Failed: {results.Count(r => !r)}", LogLevel.Info);
+            AppendLog("\n=== Workflow Execution Completed ===");
+            AppendLog($"\nTotal Steps: {results.Count}, Success: {results.Count(r => r)}, Failed: {results.Count(r => !r)}");
         }
         finally
         {
@@ -185,19 +171,9 @@ public class MainWindowViewModel : BindableBase
         }
     }
 
-    private enum LogLevel { Debug, Info, Error }
-
-    private void AppendLog(string message, LogLevel level = LogLevel.Info)
+    private void AppendLog(string message)
     {
-        string levelStr = level switch
-        {
-            LogLevel.Debug => "[DEBUG]",
-            LogLevel.Info => "[INFO] ",
-            LogLevel.Error => "[ERROR]",
-            _ => "[INFO] "
-        };
-        LogMessages += $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {levelStr} {message}\n";
-        ((DelegateCommand)SaveLogCommand).RaiseCanExecuteChanged();
+        LogMessages += message + "\n";
     }
 
     private void BrowseFile(StepParameter? param)
@@ -284,7 +260,7 @@ public class MainWindowViewModel : BindableBase
 
             var json = JsonSerializer.Serialize(workflowData, options);
             System.IO.File.WriteAllText(dialog.FileName, json);
-            AppendLog($"流程已保存到: {dialog.FileName}", LogLevel.Info);
+            AppendLog($"[保存] 流程已保存到: {dialog.FileName}");
         }
     }
 
@@ -329,12 +305,12 @@ public class MainWindowViewModel : BindableBase
                     SelectedStep = Steps.FirstOrDefault();
                     ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
                     ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-                    AppendLog($"流程已从: {dialog.FileName}", LogLevel.Info);
+                    AppendLog($"[加载] 流程已从: {dialog.FileName}");
                 }
             }
             catch (Exception ex)
             {
-                AppendLog($"加载失败: {ex.Message}", LogLevel.Error);
+                AppendLog($"[错误] 加载失败: {ex.Message}");
             }
         }
     }
@@ -342,28 +318,5 @@ public class MainWindowViewModel : BindableBase
     private class WorkflowData
     {
         public List<WorkflowStep> Steps { get; set; } = new();
-    }
-
-    private void ClearLog()
-    {
-        LogMessages = string.Empty;
-        ((DelegateCommand)SaveLogCommand).RaiseCanExecuteChanged();
-    }
-
-    private void SaveLog()
-    {
-        if (string.IsNullOrEmpty(LogMessages)) return;
-
-        var dialog = new Microsoft.Win32.SaveFileDialog
-        {
-            Title = "保存日志",
-            Filter = "日志文件 (*.log)|*.log|文本文件 (*.txt)|*.txt",
-            DefaultExt = ".log"
-        };
-
-        if (dialog.ShowDialog() == true)
-        {
-            System.IO.File.WriteAllText(dialog.FileName, LogMessages);
-        }
     }
 }

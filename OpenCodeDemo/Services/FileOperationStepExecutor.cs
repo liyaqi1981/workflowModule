@@ -6,7 +6,7 @@ public class FileOperationStepExecutor : IStepExecutor
 {
     public string StepType => "FileOperation";
 
-    public Task<bool> ExecuteAsync(WorkflowStep step, Action<string, StepLogLevel> progressCallback)
+    public Task<bool> ExecuteAsync(WorkflowStep step, Action<string> progressCallback)
     {
         return Task.Run(() =>
         {
@@ -18,25 +18,25 @@ public class FileOperationStepExecutor : IStepExecutor
             var content = contentParam?.Value ?? "";
             var operation = operationParam?.Value ?? "Read";
 
-            progressCallback?.Invoke($"[{step.Name}] Performing {operation} on {path}", StepLogLevel.Info);
+            progressCallback?.Invoke($"[{step.Name}] Performing {operation} on {path}");
 
             try
             {
                 if (operation == "Write")
                 {
                     System.IO.File.WriteAllText(path, content);
-                    progressCallback?.Invoke($"[{step.Name}] Written content to {path}", StepLogLevel.Info);
+                    progressCallback?.Invoke($"[{step.Name}] Written content to {path}");
                 }
                 else if (operation == "Read")
                 {
                     if (System.IO.File.Exists(path))
                     {
                         var readContent = System.IO.File.ReadAllText(path);
-                        progressCallback?.Invoke($"[{step.Name}] Read content: {readContent.Substring(0, Math.Min(100, readContent.Length))}...", StepLogLevel.Info);
+                        progressCallback?.Invoke($"[{step.Name}] Read content: {readContent.Substring(0, Math.Min(100, readContent.Length))}...");
                     }
                     else
                     {
-                        progressCallback?.Invoke($"[{step.Name}] File not found: {path}", StepLogLevel.Error);
+                        progressCallback?.Invoke($"[{step.Name}] File not found: {path}");
                         return false;
                     }
                 }
@@ -44,7 +44,7 @@ public class FileOperationStepExecutor : IStepExecutor
             }
             catch (Exception ex)
             {
-                progressCallback?.Invoke($"[{step.Name}] Error: {ex.Message}", StepLogLevel.Error);
+                progressCallback?.Invoke($"[{step.Name}] Error: {ex.Message}");
                 return false;
             }
         });

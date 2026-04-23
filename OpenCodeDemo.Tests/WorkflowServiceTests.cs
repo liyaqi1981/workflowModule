@@ -30,7 +30,7 @@ public class WorkflowServiceTests
         };
 
         var logs = new List<string>();
-        var result = await service.ExecuteStepAsync(step, (msg, level) => logs.Add(msg));
+        var result = await service.ExecuteStepAsync(step, msg => logs.Add(msg));
 
         result.Should().BeTrue();
         logs.Should().Contain(l => l.Contains("Starting delay"));
@@ -57,7 +57,7 @@ public class WorkflowServiceTests
         };
 
         var logs = new List<string>();
-        var results = await service.ExecuteWorkflowAsync(steps, (msg, level) => logs.Add(msg));
+        var results = await service.ExecuteWorkflowAsync(steps, msg => logs.Add(msg));
 
         results.Should().HaveCount(2);
         results.Should().AllSatisfy(r => r.Should().BeTrue());
@@ -70,7 +70,7 @@ public class WorkflowServiceTests
         var step = new WorkflowStep { Name = "Unknown", StepType = "UnknownType" };
 
         var logs = new List<string>();
-        var result = await service.ExecuteStepAsync(step, (msg, level) => logs.Add(msg));
+        var result = await service.ExecuteStepAsync(step, msg => logs.Add(msg));
 
         result.Should().BeFalse();
         logs.Should().Contain(l => l.Contains("Unknown step type"));
@@ -88,7 +88,7 @@ public class WorkflowServiceTests
         };
 
         var startTime = DateTime.Now;
-        await service.ExecuteStepAsync(step, (_, _) => { });
+        await service.ExecuteStepAsync(step, _ => { });
         var duration = DateTime.Now - startTime;
 
         duration.Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(200));

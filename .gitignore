@@ -1,0 +1,68 @@
+## 目录：编译输出
+/bin/
+/obj/
+/Release/
+/Debug/
+/x64/
+/x86/
+
+## 目录：NuGet 包（自动还原，无需提交）
+/packages/
+/*/packages/
+
+## 目录：Node.js（如果是混合项目）
+/node_modules/
+
+## 文件：用户/机器级别的工程配置
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.ide/
+.vs/
+.vsconfig
+
+## 文件：编译/调试相关
+*.pdb
+*.ilk
+*.meta
+*.obj
+*.iobj
+*.ipdb
+*.log
+*.tlog
+*.lastbuildstate
+*.unsuccessfulbuild
+*.vspscc
+*.vssscc
+.publish/
+
+## 文件：测试/覆盖率
+*.coverage
+*.coveragexml
+TestResults/
+
+## 文件：临时/缓存文件
+*.tmp
+*.cache
+*.swp
+*.DS_Store
+_ReSharper*/
+*.resharper
+*.resharper.user
+
+## 文件：发布/打包产物
+*.appsettings*.json.user
+*.pubxml
+*.publishproj
+publish/
+
+## 文件：数据库相关
+*.mdf
+*.ldf
+*.db
+*.sdf
+
+## 文件：自动生成的代码
+*.Generated.cs
+*.Designer.cs

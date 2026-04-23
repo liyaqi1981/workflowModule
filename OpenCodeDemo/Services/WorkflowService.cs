@@ -50,30 +50,30 @@ public class WorkflowService : IWorkflowService
         };
     }
 
-    public async Task<bool> ExecuteStepAsync(WorkflowStep step, Action<string, StepLogLevel> progressCallback)
+    public async Task<bool> ExecuteStepAsync(WorkflowStep step, Action<string> progressCallback)
     {
         if (_executors.TryGetValue(step.StepType, out var executor))
         {
-            return await executor.ExecuteAsync(step, (msg, level) => progressCallback?.Invoke(msg, level));
+            return await executor.ExecuteAsync(step, progressCallback);
         }
 
-        progressCallback?.Invoke($"Unknown step type: {step.StepType}", StepLogLevel.Error);
+        progressCallback?.Invoke($"[ERROR] Unknown step type: {step.StepType}");
         return false;
     }
 
-    public async Task<List<bool>> ExecuteWorkflowAsync(IList<WorkflowStep> steps, Action<string, StepLogLevel> progressCallback)
+    public async Task<List<bool>> ExecuteWorkflowAsync(IList<WorkflowStep> steps, Action<string> progressCallback)
     {
         var results = new List<bool>();
 
         for (int i = 0; i < steps.Count; i++)
         {
-            progressCallback?.Invoke($"--- Step {i + 1}/{steps.Count}: {steps[i].Name} ---", StepLogLevel.Info);
+            progressCallback?.Invoke($"--- Step {i + 1}/{steps.Count}: {steps[i].Name} ---");
             var result = await ExecuteStepAsync(steps[i], progressCallback);
             results.Add(result);
 
             if (!result)
             {
-                progressCallback?.Invoke($"Step {i + 1} failed, continuing...", StepLogLevel.Error);
+                progressCallback?.Invoke($"[WARNING] Step {i + 1} failed, continuing...");
             }
         }
 
