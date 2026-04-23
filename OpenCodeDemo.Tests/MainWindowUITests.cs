@@ -19,7 +19,8 @@ public class MainWindowUITests
         {
             try
             {
-                var window = new MainWindow();
+                var viewModel = new WorkflowViewModel();
+                var window = new MainWindow(viewModel);
                 window.Title.Should().Be("OpenCodeDemo - 流程编排与执行");
                 tcs.SetResult(true);
             }
@@ -38,16 +39,17 @@ public class MainWindowUITests
     }
 
     [Fact]
-    public void MainWindow_Loaded_HasMainGrid()
+    public void MainWindow_Loaded_HasContentControl()
     {
         var tcs = new TaskCompletionSource<bool>();
         var thread = new Thread(() =>
         {
             try
             {
-                var window = new MainWindow();
-                var grid = window.Content as Grid;
-                grid.Should().NotBeNull();
+                var viewModel = new WorkflowViewModel();
+                var window = new MainWindow(viewModel);
+                var contentControl = window.Content as ContentControl;
+                contentControl.Should().NotBeNull();
                 tcs.SetResult(true);
             }
             catch (Exception ex)
@@ -65,15 +67,16 @@ public class MainWindowUITests
     }
 
     [Fact]
-    public void MainWindow_DataContext_IsMainWindowViewModel()
+    public void MainWindow_DataContext_IsWorkflowViewModel()
     {
         var tcs = new TaskCompletionSource<bool>();
         var thread = new Thread(() =>
         {
             try
             {
-                var window = new MainWindow();
-                window.DataContext.Should().BeOfType<MainWindowViewModel>();
+                var viewModel = new WorkflowViewModel();
+                var window = new MainWindow(viewModel);
+                window.DataContext.Should().BeOfType<WorkflowViewModel>();
                 tcs.SetResult(true);
             }
             catch (Exception ex)
@@ -93,23 +96,23 @@ public class MainWindowUITests
     [Fact]
     public void MainWindowViewModel_InitialState_HasNoSteps()
     {
-        var viewModel = new MainWindowViewModel();
+        var viewModel = new WorkflowViewModel();
 
         viewModel.Steps.Should().BeEmpty();
     }
 
     [Fact]
-    public void MainWindowViewModel_InitialState_HasThreeAvailableSteps()
+    public void MainWindowViewModel_InitialState_HasFourAvailableSteps()
     {
-        var viewModel = new MainWindowViewModel();
+        var viewModel = new WorkflowViewModel();
 
-        viewModel.AvailableSteps.Should().HaveCount(3);
+        viewModel.AvailableSteps.Should().HaveCount(4);
     }
 
     [Fact]
     public void MainWindowViewModel_InitialState_IsNotExecuting()
     {
-        var viewModel = new MainWindowViewModel();
+        var viewModel = new WorkflowViewModel();
 
         viewModel.IsExecuting.Should().BeFalse();
     }
@@ -117,7 +120,7 @@ public class MainWindowUITests
     [Fact]
     public void MainWindowViewModel_InitialState_LogMessagesIsEmpty()
     {
-        var viewModel = new MainWindowViewModel();
+        var viewModel = new WorkflowViewModel();
 
         viewModel.LogMessages.Should().BeEmpty();
     }
@@ -125,7 +128,7 @@ public class MainWindowUITests
     [Fact]
     public void AddStepCommand_CanExecute_IsTrueInitially()
     {
-        var viewModel = new MainWindowViewModel();
+        var viewModel = new WorkflowViewModel();
 
         var cmd = (Prism.Commands.DelegateCommand<StepDefinition>)viewModel.AddStepCommand;
         var definition = viewModel.AvailableSteps.First();
@@ -135,7 +138,7 @@ public class MainWindowUITests
     [Fact]
     public void StepDefinition_HasCorrectProperties()
     {
-        var viewModel = new MainWindowViewModel();
+        var viewModel = new WorkflowViewModel();
 
         var delayStep = viewModel.AvailableSteps.First(s => s.Type == "Delay");
         delayStep.Name.Should().Be("延迟步骤");
@@ -147,23 +150,31 @@ public class MainWindowUITests
         msgBoxStep.Description.Should().Be("显示一个消息框");
         msgBoxStep.ParameterNames.Should().Contain("Message");
 
-        var fileOpStep = viewModel.AvailableSteps.First(s => s.Type == "FileOperation");
-        fileOpStep.Name.Should().Be("文件操作步骤");
-        fileOpStep.Description.Should().Be("读取或写入文件");
+        var readFileStep = viewModel.AvailableSteps.First(s => s.Type == "ReadFile");
+        readFileStep.Name.Should().Be("读取文件步骤");
+        readFileStep.Description.Should().Be("读取文件内容");
+
+        var writeFileStep = viewModel.AvailableSteps.First(s => s.Type == "WriteFile");
+        writeFileStep.Name.Should().Be("写入文件步骤");
+        writeFileStep.Description.Should().Be("写入内容到文件");
     }
 
     [Fact]
-    public void MainWindow_ContainsRequiredControls()
+    public void MainWindow_ContainsWorkflowView()
     {
         var tcs = new TaskCompletionSource<bool>();
         var thread = new Thread(() =>
         {
             try
             {
-                var window = new MainWindow();
+                var viewModel = new WorkflowViewModel();
+                var window = new MainWindow(viewModel);
                 window.Show();
-                var grid = ((Grid)window.Content);
-                grid.Children.Count.Should().BeGreaterOrEqualTo(1);
+                var contentControl = ((ContentControl)window.Content);
+                contentControl.Should().NotBeNull();
+                var mainVm = (WorkflowViewModel)window.DataContext;
+                mainVm.Should().NotBeNull();
+                mainVm.Steps.Should().NotBeNull();
                 tcs.SetResult(true);
             }
             catch (Exception ex)

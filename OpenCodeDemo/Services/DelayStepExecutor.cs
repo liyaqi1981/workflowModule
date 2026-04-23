@@ -6,7 +6,7 @@ public class DelayStepExecutor : IStepExecutor
 {
     public string StepType => "Delay";
 
-    public Task<bool> ExecuteAsync(WorkflowStep step, Action<string> progressCallback)
+    public Task<bool> ExecuteAsync(WorkflowStep step, Action<string, StepLogLevel> progressCallback)
     {
         return Task.Run(async () =>
         {
@@ -17,9 +17,9 @@ public class DelayStepExecutor : IStepExecutor
                 duration = parsed;
             }
 
-            progressCallback?.Invoke($"[{step.Name}] Starting delay of {duration}ms...");
+            progressCallback?.Invoke($"[{step.Name}] Starting delay of {duration}ms...", StepLogLevel.INFO);
             await Task.Delay(duration);
-            progressCallback?.Invoke($"[{step.Name}] Delay completed.");
+            progressCallback?.Invoke($"[{step.Name}] Delay completed.", StepLogLevel.INFO);
             return true;
         });
     }

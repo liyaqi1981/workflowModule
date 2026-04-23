@@ -7,15 +7,16 @@ namespace OpenCodeDemo.Tests;
 public class WorkflowServiceTests
 {
     [Fact]
-    public void GetAvailableSteps_ReturnsThreeStepTypes()
+    public void GetAvailableSteps_ReturnsFourStepTypes()
     {
         var service = new WorkflowService();
         var steps = service.GetAvailableSteps();
 
-        steps.Should().HaveCount(3);
+        steps.Should().HaveCount(4);
         steps.Should().Contain(s => s.Type == "Delay");
         steps.Should().Contain(s => s.Type == "MessageBox");
-        steps.Should().Contain(s => s.Type == "FileOperation");
+        steps.Should().Contain(s => s.Type == "ReadFile");
+        steps.Should().Contain(s => s.Type == "WriteFile");
     }
 
     [Fact]
@@ -30,7 +31,7 @@ public class WorkflowServiceTests
         };
 
         var logs = new List<string>();
-        var result = await service.ExecuteStepAsync(step, msg => logs.Add(msg));
+        var result = await service.ExecuteStepAsync(step, (msg, level) => logs.Add(msg));
 
         result.Should().BeTrue();
         logs.Should().Contain(l => l.Contains("Starting delay"));
@@ -57,7 +58,7 @@ public class WorkflowServiceTests
         };
 
         var logs = new List<string>();
-        var results = await service.ExecuteWorkflowAsync(steps, msg => logs.Add(msg));
+        var results = await service.ExecuteWorkflowAsync(steps, (msg, level) => logs.Add(msg));
 
         results.Should().HaveCount(2);
         results.Should().AllSatisfy(r => r.Should().BeTrue());
@@ -70,7 +71,7 @@ public class WorkflowServiceTests
         var step = new WorkflowStep { Name = "Unknown", StepType = "UnknownType" };
 
         var logs = new List<string>();
-        var result = await service.ExecuteStepAsync(step, msg => logs.Add(msg));
+        var result = await service.ExecuteStepAsync(step, (msg, level) => logs.Add(msg));
 
         result.Should().BeFalse();
         logs.Should().Contain(l => l.Contains("Unknown step type"));
@@ -88,7 +89,7 @@ public class WorkflowServiceTests
         };
 
         var startTime = DateTime.Now;
-        await service.ExecuteStepAsync(step, _ => { });
+        await service.ExecuteStepAsync(step, (msg, level) => { });
         var duration = DateTime.Now - startTime;
 
         duration.Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(200));
@@ -106,9 +107,11 @@ public class WorkflowServiceTests
         var messageBoxStep = steps.First(s => s.Type == "MessageBox");
         messageBoxStep.ParameterNames.Should().Contain("Message");
 
-        var fileOpStep = steps.First(s => s.Type == "FileOperation");
-        fileOpStep.ParameterNames.Should().Contain("File Path");
-        fileOpStep.ParameterNames.Should().Contain("Content");
-        fileOpStep.ParameterNames.Should().Contain("Operation");
+        var readFileStep = steps.First(s => s.Type == "ReadFile");
+        readFileStep.ParameterNames.Should().Contain("File Path");
+
+        var writeFileStep = steps.First(s => s.Type == "WriteFile");
+        writeFileStep.ParameterNames.Should().Contain("File Path");
+        writeFileStep.ParameterNames.Should().Contain("Content");
     }
 }

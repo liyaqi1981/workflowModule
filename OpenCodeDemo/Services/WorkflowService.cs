@@ -10,7 +10,8 @@ public class WorkflowService : IWorkflowService
     {
         RegisterExecutor(new DelayStepExecutor());
         RegisterExecutor(new MessageBoxStepExecutor());
-        RegisterExecutor(new FileOperationStepExecutor());
+        RegisterExecutor(new ReadFileStepExecutor());
+        RegisterExecutor(new WriteFileStepExecutor());
     }
 
     private void RegisterExecutor(IStepExecutor executor)
@@ -38,42 +39,45 @@ public class WorkflowService : IWorkflowService
             },
             new StepDefinition
             {
-                Type = "FileOperation",
-                Name = "文件操作步骤",
-                Description = "读取或写入文件",
-                ParameterNames = new List<string> { "File Path", "Content", "Operation" },
-                ParameterOptions = new Dictionary<string, List<string>>
-                {
-                    { "Operation", new List<string> { "Read", "Write" } }
-                }
+                Type = "ReadFile",
+                Name = "读取文件步骤",
+                Description = "读取文件内容",
+                ParameterNames = new List<string> { "File Path" }
+            },
+            new StepDefinition
+            {
+                Type = "WriteFile",
+                Name = "写入文件步骤",
+                Description = "写入内容到文件",
+                ParameterNames = new List<string> { "File Path", "Content" }
             }
         };
     }
 
-    public async Task<bool> ExecuteStepAsync(WorkflowStep step, Action<string> progressCallback)
+    public async Task<bool> ExecuteStepAsync(WorkflowStep step, Action<string, StepLogLevel> progressCallback)
     {
         if (_executors.TryGetValue(step.StepType, out var executor))
         {
             return await executor.ExecuteAsync(step, progressCallback);
         }
 
-        progressCallback?.Invoke($"[ERROR] Unknown step type: {step.StepType}");
+        progressCallback?.Invoke($"Unknown step type: {step.StepType}", StepLogLevel.ERROR);
         return false;
     }
 
-    public async Task<List<bool>> ExecuteWorkflowAsync(IList<WorkflowStep> steps, Action<string> progressCallback)
+    public async Task<List<bool>> ExecuteWorkflowAsync(IList<WorkflowStep> steps, Action<string, StepLogLevel> progressCallback)
     {
         var results = new List<bool>();
 
         for (int i = 0; i < steps.Count; i++)
         {
-            progressCallback?.Invoke($"--- Step {i + 1}/{steps.Count}: {steps[i].Name} ---");
+            progressCallback?.Invoke($"--- Step {i + 1}/{steps.Count}: {steps[i].Name} ---", StepLogLevel.INFO);
             var result = await ExecuteStepAsync(steps[i], progressCallback);
             results.Add(result);
 
             if (!result)
             {
-                progressCallback?.Invoke($"[WARNING] Step {i + 1} failed, continuing...");
+                progressCallback?.Invoke($"Step {i + 1} failed, continuing...", StepLogLevel.WARNING);
             }
         }
 

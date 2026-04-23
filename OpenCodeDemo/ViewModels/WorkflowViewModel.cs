@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows.Input;
@@ -10,17 +11,24 @@ using Prism.Mvvm;
 
 namespace OpenCodeDemo.ViewModels;
 
-public class MainWindowViewModel : BindableBase
+public class WorkflowViewModel : BindableBase
 {
     private readonly IWorkflowService _workflowService;
+    private readonly ILogService _logService;
     private ObservableCollection<WorkflowStep> _steps = new();
     private WorkflowStep? _selectedStep;
-    private string _logMessages = string.Empty;
+    private StepConfigBase? _selectedConfig;
     private bool _isExecuting;
 
-    public MainWindowViewModel()
+    public WorkflowViewModel() : this(new WorkflowService(), new LogService())
     {
-        _workflowService = new WorkflowService();
+    }
+
+    public WorkflowViewModel(IWorkflowService workflowService, ILogService logService)
+    {
+        _workflowService = workflowService;
+        _logService = logService;
+        _logService.PropertyChanged += OnLogServicePropertyChanged;
 
         AddStepCommand = new DelegateCommand<StepDefinition>(AddStep);
         RemoveStepCommand = new DelegateCommand(RemoveStep, CanRemoveStep);
@@ -30,6 +38,8 @@ public class MainWindowViewModel : BindableBase
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
         SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
         LoadWorkflowCommand = new DelegateCommand(LoadWorkflow);
+        ClearLogCommand = new DelegateCommand(ClearLog);
+        SaveLogCommand = new DelegateCommand(SaveLog);
 
         LoadAvailableSteps();
     }
@@ -53,6 +63,7 @@ public class MainWindowViewModel : BindableBase
         {
             if (SetProperty(ref _selectedStep, value))
             {
+                UpdateSelectedConfig();
                 ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
@@ -60,11 +71,13 @@ public class MainWindowViewModel : BindableBase
         }
     }
 
-    public string LogMessages
+    public StepConfigBase? SelectedConfig
     {
-        get => _logMessages;
-        set => SetProperty(ref _logMessages, value);
+        get => _selectedConfig;
+        private set => SetProperty(ref _selectedConfig, value);
     }
+
+    public string LogMessages => _logService.LogMessages;
 
     public bool IsExecuting
     {
@@ -88,6 +101,8 @@ public class MainWindowViewModel : BindableBase
     public ICommand MoveDownCommand { get; }
     public ICommand SaveWorkflowCommand { get; }
     public ICommand LoadWorkflowCommand { get; }
+    public ICommand ClearLogCommand { get; }
+    public ICommand SaveLogCommand { get; }
 
     private void LoadAvailableSteps()
     {
@@ -98,6 +113,44 @@ public class MainWindowViewModel : BindableBase
         }
     }
 
+    private void OnLogServicePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ILogService.LogMessages))
+        {
+            RaisePropertyChanged(nameof(LogMessages));
+        }
+    }
+
+    private void UpdateSelectedConfig()
+    {
+        if (_selectedConfig != null)
+        {
+            _selectedConfig.PropertyChanged -= OnConfigPropertyChanged;
+        }
+
+        if (_selectedStep == null)
+        {
+            SelectedConfig = null;
+            return;
+        }
+
+        try
+        {
+            SelectedConfig = StepConfigFactory.CreateConfig(_selectedStep);
+            _selectedConfig!.PropertyChanged += OnConfigPropertyChanged;
+        }
+        catch
+        {
+            SelectedConfig = null;
+        }
+    }
+
+    private void OnConfigPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_selectedStep == null || _selectedConfig == null) return;
+        StepConfigFactory.UpdateStep(_selectedConfig, _selectedStep);
+    }
+
     private void AddStep(StepDefinition? definition)
     {
         if (definition == null) return;
@@ -106,15 +159,15 @@ public class MainWindowViewModel : BindableBase
         {
             var param = new StepParameter { Name = paramName };
 
+            if (paramName == "File Path")
+            {
+                param.IsFilePath = true;
+            }
+
             if (definition.ParameterOptions.TryGetValue(paramName, out var options))
             {
                 param.Options = options;
                 param.Value = options.First();
-            }
-
-            if (paramName == "File Path")
-            {
-                param.IsFolderPath = true;
             }
 
             return param;
@@ -132,18 +185,20 @@ public class MainWindowViewModel : BindableBase
         SelectedStep = step;
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
+        _logService.AppendLog($"添加步骤: {definition.Name}");
     }
 
     private void RemoveStep()
     {
         if (SelectedStep != null)
         {
-            var stepToRemove = SelectedStep;
-            Steps.Remove(stepToRemove);
+            var stepName = SelectedStep.Name;
+            Steps.Remove(SelectedStep);
             SelectedStep = Steps.LastOrDefault();
             ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
+            _logService.AppendLog($"删除步骤: {stepName}");
         }
     }
 
@@ -154,16 +209,15 @@ public class MainWindowViewModel : BindableBase
         if (Steps.Count == 0) return;
 
         IsExecuting = true;
-        LogMessages = string.Empty;
 
         try
         {
-            AppendLog("=== Workflow Execution Started ===\n");
+            _logService.AppendLog("=== Workflow Execution Started ===");
 
-            var results = await _workflowService.ExecuteWorkflowAsync(Steps.ToList(), AppendLog);
+            var results = await _workflowService.ExecuteWorkflowAsync(Steps.ToList(), _logService.AppendLog);
 
-            AppendLog("\n=== Workflow Execution Completed ===");
-            AppendLog($"\nTotal Steps: {results.Count}, Success: {results.Count(r => r)}, Failed: {results.Count(r => !r)}");
+            _logService.AppendLog($"\n=== Workflow Execution Completed ===");
+            _logService.AppendLog($"Total Steps: {results.Count}, Success: {results.Count(r => r)}, Failed: {results.Count(r => !r)}");
         }
         finally
         {
@@ -171,29 +225,13 @@ public class MainWindowViewModel : BindableBase
         }
     }
 
-    private void AppendLog(string message)
-    {
-        LogMessages += message + "\n";
-    }
-
     private void BrowseFile(StepParameter? param)
     {
         if (param == null) return;
 
-        if (param.IsFolderPath)
-        {
-            var dialog = new System.Windows.Forms.FolderBrowserDialog
-            {
-                Description = "选择文件夹",
-                UseDescriptionForTitle = true
-            };
+        bool isReadFile = SelectedStep?.StepType == "ReadFile";
 
-            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-            {
-                param.Value = dialog.SelectedPath;
-            }
-        }
-        else
+        if (isReadFile)
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
@@ -204,6 +242,21 @@ public class MainWindowViewModel : BindableBase
             if (dialog.ShowDialog() == true)
             {
                 param.Value = dialog.FileName;
+                _logService.AppendLog($"选择文件: {dialog.FileName}");
+            }
+        }
+        else
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "选择或输入文件名",
+                Filter = "所有文件 (*.*)|*.*"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                param.Value = dialog.FileName;
+                _logService.AppendLog($"选择文件: {dialog.FileName}");
             }
         }
     }
@@ -217,6 +270,7 @@ public class MainWindowViewModel : BindableBase
             Steps.Move(index, index - 1);
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
+            _logService.AppendLog($"步骤向上移动: {SelectedStep.Name}");
         }
     }
 
@@ -231,6 +285,7 @@ public class MainWindowViewModel : BindableBase
             Steps.Move(index, index + 1);
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
+            _logService.AppendLog($"步骤向下移动: {SelectedStep.Name}");
         }
     }
 
@@ -260,7 +315,7 @@ public class MainWindowViewModel : BindableBase
 
             var json = JsonSerializer.Serialize(workflowData, options);
             System.IO.File.WriteAllText(dialog.FileName, json);
-            AppendLog($"[保存] 流程已保存到: {dialog.FileName}");
+            _logService.AppendLog($"流程已保存到: {dialog.FileName}");
         }
     }
 
@@ -295,24 +350,31 @@ public class MainWindowViewModel : BindableBase
                             {
                                 param.Options = opts;
                             }
-                            if (param.Name == "File Path")
-                            {
-                                param.IsFolderPath = true;
-                            }
                         }
                         Steps.Add(step);
                     }
                     SelectedStep = Steps.FirstOrDefault();
                     ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
                     ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-                    AppendLog($"[加载] 流程已从: {dialog.FileName}");
+                    _logService.AppendLog($"流程已从: {dialog.FileName}");
                 }
             }
             catch (Exception ex)
             {
-                AppendLog($"[错误] 加载失败: {ex.Message}");
+                _logService.AppendLog($"加载失败: {ex.Message}", StepLogLevel.ERROR);
             }
         }
+    }
+
+    private void ClearLog()
+    {
+        _logService.ClearLog();
+    }
+
+    private void SaveLog()
+    {
+        _logService.AppendLog("保存日志");
+        _logService.SaveLog();
     }
 
     private class WorkflowData
