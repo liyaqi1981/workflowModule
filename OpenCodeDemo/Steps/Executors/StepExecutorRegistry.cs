@@ -1,7 +1,7 @@
 using System.Reflection;
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Executors;
 
 public interface IStepExecutorRegistry
 {

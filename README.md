@@ -22,38 +22,41 @@ WPF 流程编排应用，支持步骤配置、执行、日志记录和保存加�
 ```
 OpenCodeDemo/
 ├── App.xaml(.cs)                 # Prism 应用入口，DI 容器配置
-├── Models/
-│   ├── WorkflowStep.cs           # 步骤模型
-│   ├── StepParameter.cs          # 步骤参数模型
-│   ├── StepDefinition.cs         # 步骤定义（类型、名称、参数）
-│   ├── StepConfigModels.cs       # 配置类（Delay/MessageBox/ReadFile/WriteFile/CvFindDots）
-│   └── StepAttributes.cs         # [BrowsePath] 特性定义
+├── Models/                        # 通用模型
+│   └── *.cs                      # 主窗口、视图等模型
 ├── ViewModels/
 │   └── WorkflowViewModel.cs       # 主 ViewModel
 ├── Views/
 │   ├── MainWindow.xaml(.cs)      # 主窗口（仅容器）
-│   ├── WorkflowView.xaml(.cs)    # 流程视图
-│   └── DynamicPropertyPanel.cs   # 动态属性编辑器（反射生成 UI）
+│   ├── WorkflowView.xaml(.cs)     # 流程视图
+│   ├── DynamicPropertyPanel.cs   # 动态属性编辑器（反射生成 UI）
+│   └── ConfigTemplateSelector.cs   # 配置模板选择器
 ├── Services/
 │   ├── IWorkflowService.cs        # 工作流服务接口
 │   ├── WorkflowService.cs         # 工作流服务（自动发现步骤）
-│   ├── IStepExecutor.cs          # 步骤执行器接口
-│   ├── StepExecutorRegistry.cs   # 执行器注册表（反射自动注册）
 │   ├── ILogService.cs            # 日志服务接口
 │   ├── LogService.cs             # 日志服务实现
-│   ├── CvOledService.cs          # cvOled.dll 包装服务
-│   ├── DelayStepExecutor.cs      # 延迟执行器
-│   ├── MessageBoxStepExecutor.cs  # 消息框执行器
-│   ├── ReadFileStepExecutor.cs    # 读文件执行器
-│   ├── WriteFileStepExecutor.cs   # 写文件执行器
-│   ├── CvFindDotsStepExecutor.cs  # 定位灯珠执行器
-│   └── StepConfigFactory.cs      # 配置工厂
-├── Native/
-│   └── CvOledWrapper.cs          # cvOled.dll P/Invoke 声明
+│   ├── ICvOledService.cs        # cvOled 服务接口
+│   ├── CvOledService.cs         # cvOled 服务实现
+│   └── CvOledWrapper.cs         # cvOled.dll P/Invoke 声明
+├── Steps/                         # 步骤相关（自包含）
+│   ├── Executors/
+│   │   ├── IStepExecutor.cs      # 执行器接口
+│   │   ├── StepExecutorRegistry.cs # 执行器注册表（反射自动发现）
+│   │   ├── DelayStepExecutor.cs   # 延迟执行器
+│   │   ├── MessageBoxStepExecutor.cs # 消息框执行器
+│   │   ├── ReadFileStepExecutor.cs # 读文件执行器
+│   │   ├── WriteFileStepExecutor.cs # 写文件执行器
+│   │   └── CvFindDotsStepExecutor.cs # 定位灯珠执行器
+│   ├── Models/
+│   │   ├── WorkflowStep.cs       # 步骤模型
+│   │   ├── StepParameter.cs      # 步骤参数模型
+│   │   ├── StepDefinition.cs     # 步骤定义
+│   │   ├── StepConfigModels.cs   # 配置类（Delay/MessageBox/ReadFile/WriteFile/CvFindDots）
+│   │   └── StepAttributes.cs     # [BrowsePath] 特性定义
+│   └── Factory/
+│       └── StepConfigFactory.cs  # 配置工厂
 └── Converters/
-    ├── BoolToVisibilityConverter.cs
-    ├── InverseBoolConverter.cs
-    └── NullToVisibilityConverter.cs
 
 OpenCodeDemo.Tests/
 ├── WorkflowViewModelTests.cs      # ViewModel 单元测试

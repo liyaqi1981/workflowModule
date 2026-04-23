@@ -1,4 +1,4 @@
-namespace OpenCodeDemo.Models;
+namespace OpenCodeDemo.Steps.Models;
 
 public class StepDefinition
 {

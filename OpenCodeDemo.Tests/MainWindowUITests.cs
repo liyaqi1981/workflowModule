@@ -5,7 +5,7 @@ using System.Windows.Threading;
 using FluentAssertions;
 using OpenCodeDemo.Views;
 using OpenCodeDemo.ViewModels;
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
 
 namespace OpenCodeDemo.Tests;
 

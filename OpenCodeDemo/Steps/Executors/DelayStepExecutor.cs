@@ -1,6 +1,7 @@
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Executors;
 
 public class DelayStepExecutor : IStepExecutor
 {
@@ -10,7 +11,7 @@ public class DelayStepExecutor : IStepExecutor
     {
         return Task.Run(async () =>
         {
-            var delayParam = step.Parameters.FirstOrDefault(p => p.Name == "Duration (ms)");
+            var delayParam = step.Parameters.FirstOrDefault(p => p.Name == "Delay");
             int duration = 1000;
             if (delayParam != null && int.TryParse(delayParam.Value, out int parsed))
             {

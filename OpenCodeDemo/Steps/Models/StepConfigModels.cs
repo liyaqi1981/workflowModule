@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace OpenCodeDemo.Models;
+namespace OpenCodeDemo.Steps.Models;
 
 public abstract class StepConfigBase : INotifyPropertyChanged
 {

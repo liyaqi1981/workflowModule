@@ -4,8 +4,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows.Input;
 using Microsoft.Win32;
-using OpenCodeDemo.Models;
 using OpenCodeDemo.Services;
+using OpenCodeDemo.Steps.Factory;
+using OpenCodeDemo.Steps.Models;
 using Prism.Commands;
 using Prism.Mvvm;
 
@@ -157,7 +158,7 @@ public class WorkflowViewModel : BindableBase
         {
             var param = new StepParameter { Name = paramName };
 
-            if (paramName == "File Path")
+            if (paramName == "FilePath")
             {
                 param.IsFilePath = true;
             }

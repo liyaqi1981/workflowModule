@@ -1,6 +1,7 @@
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Executors;
 
 public class ReadFileStepExecutor : IStepExecutor
 {
@@ -10,7 +11,7 @@ public class ReadFileStepExecutor : IStepExecutor
     {
         return Task.Run(() =>
         {
-            var pathParam = step.Parameters.FirstOrDefault(p => p.Name == "File Path");
+            var pathParam = step.Parameters.FirstOrDefault(p => p.Name == "FilePath");
             var path = pathParam?.Value ?? "";
 
             progressCallback?.Invoke($"[{step.Name}] Reading file: {path}", StepLogLevel.INFO);

@@ -1,6 +1,7 @@
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Executors;
 
 public class WriteFileStepExecutor : IStepExecutor
 {
@@ -10,7 +11,7 @@ public class WriteFileStepExecutor : IStepExecutor
     {
         return Task.Run(() =>
         {
-            var pathParam = step.Parameters.FirstOrDefault(p => p.Name == "File Path");
+            var pathParam = step.Parameters.FirstOrDefault(p => p.Name == "FilePath");
             var contentParam = step.Parameters.FirstOrDefault(p => p.Name == "Content");
 
             var path = pathParam?.Value ?? "";

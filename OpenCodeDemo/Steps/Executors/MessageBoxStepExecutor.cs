@@ -1,6 +1,7 @@
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Executors;
 
 public class MessageBoxStepExecutor : IStepExecutor
 {

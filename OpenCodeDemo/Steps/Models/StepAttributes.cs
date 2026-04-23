@@ -1,4 +1,4 @@
-namespace OpenCodeDemo.Models;
+namespace OpenCodeDemo.Steps.Models;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public class StepAttribute : Attribute

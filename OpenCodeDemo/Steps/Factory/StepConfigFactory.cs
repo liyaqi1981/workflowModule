@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Reflection;
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Factory;
 
 public static class StepConfigFactory
 {

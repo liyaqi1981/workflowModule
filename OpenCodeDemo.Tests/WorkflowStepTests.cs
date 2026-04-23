@@ -1,5 +1,5 @@
 using FluentAssertions;
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
 
 namespace OpenCodeDemo.Tests;
 

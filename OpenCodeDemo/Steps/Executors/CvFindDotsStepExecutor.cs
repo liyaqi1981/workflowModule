@@ -1,7 +1,8 @@
 using OpenCodeDemo.Native;
-using OpenCodeDemo.Models;
+using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
-namespace OpenCodeDemo.Services;
+namespace OpenCodeDemo.Steps.Executors;
 
 public class CvFindDotsStepExecutor : IStepExecutor
 {
@@ -11,9 +12,9 @@ public class CvFindDotsStepExecutor : IStepExecutor
     {
         return Task.Run(() =>
         {
-            var imagePathParam = step.Parameters.FirstOrDefault(p => p.Name == "Image Path");
-            var cfgJsonParam = step.Parameters.FirstOrDefault(p => p.Name == "Config JSON");
-            var positionPathParam = step.Parameters.FirstOrDefault(p => p.Name == "Position Path");
+            var imagePathParam = step.Parameters.FirstOrDefault(p => p.Name == "ImagePath");
+            var cfgJsonParam = step.Parameters.FirstOrDefault(p => p.Name == "CfgJson");
+            var positionPathParam = step.Parameters.FirstOrDefault(p => p.Name == "PositionPath");
 
             var imagePath = imagePathParam?.Value ?? "";
             var cfgJson = cfgJsonParam?.Value ?? "";
