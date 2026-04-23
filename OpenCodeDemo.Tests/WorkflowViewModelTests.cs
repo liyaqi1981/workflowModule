@@ -7,15 +7,16 @@ namespace OpenCodeDemo.Tests;
 public class WorkflowViewModelTests
 {
     [Fact]
-    public void AvailableSteps_LoadedWithFourSteps()
+    public void AvailableSteps_LoadedWithFiveSteps()
     {
         var viewModel = new WorkflowViewModel();
 
-        viewModel.AvailableSteps.Should().HaveCount(4);
+        viewModel.AvailableSteps.Should().HaveCount(5);
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "Delay");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "MessageBox");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "ReadFile");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "WriteFile");
+        viewModel.AvailableSteps.Should().Contain(s => s.Type == "CvFindDots");
     }
 
     [Fact]
@@ -134,7 +135,7 @@ public class WorkflowViewModelTests
 
         var step = viewModel.Steps.First();
         step.Parameters.Should().HaveCount(1);
-        step.Parameters[0].Name.Should().Be("Duration (ms)");
+        step.Parameters[0].Name.Should().Be("Delay");
     }
 
     [Fact]
@@ -147,7 +148,7 @@ public class WorkflowViewModelTests
 
         var step = viewModel.Steps.First();
         step.Parameters.Should().HaveCount(1);
-        step.Parameters[0].Name.Should().Be("File Path");
+        step.Parameters[0].Name.Should().Be("FilePath");
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public class WorkflowViewModelTests
 
         var step = viewModel.Steps.First();
         step.Parameters.Should().HaveCount(2);
-        step.Parameters.Select(p => p.Name).Should().Contain("File Path");
+        step.Parameters.Select(p => p.Name).Should().Contain("FilePath");
         step.Parameters.Select(p => p.Name).Should().Contain("Content");
     }
 }

@@ -102,11 +102,11 @@ public class MainWindowUITests
     }
 
     [Fact]
-    public void MainWindowViewModel_InitialState_HasFourAvailableSteps()
+    public void MainWindowViewModel_InitialState_HasFiveAvailableSteps()
     {
         var viewModel = new WorkflowViewModel();
 
-        viewModel.AvailableSteps.Should().HaveCount(4);
+        viewModel.AvailableSteps.Should().HaveCount(5);
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public class MainWindowUITests
         var delayStep = viewModel.AvailableSteps.First(s => s.Type == "Delay");
         delayStep.Name.Should().Be("延迟步骤");
         delayStep.Description.Should().Be("等待指定毫秒数");
-        delayStep.ParameterNames.Should().Contain("Duration (ms)");
+        delayStep.ParameterNames.Should().Contain("Delay");
 
         var msgBoxStep = viewModel.AvailableSteps.First(s => s.Type == "MessageBox");
         msgBoxStep.Name.Should().Be("消息框步骤");

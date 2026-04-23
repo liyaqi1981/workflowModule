@@ -33,7 +33,6 @@ public class WorkflowViewModel : BindableBase
         AddStepCommand = new DelegateCommand<StepDefinition>(AddStep);
         RemoveStepCommand = new DelegateCommand(RemoveStep, CanRemoveStep);
         ExecuteWorkflowCommand = new DelegateCommand(async () => await ExecuteWorkflowAsync(), () => !IsExecuting && Steps.Count > 0);
-        BrowseFileCommand = new DelegateCommand<StepParameter>(BrowseFile);
         MoveUpCommand = new DelegateCommand(MoveUp, CanMoveUp);
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
         SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
@@ -96,7 +95,6 @@ public class WorkflowViewModel : BindableBase
     public ICommand AddStepCommand { get; }
     public ICommand RemoveStepCommand { get; }
     public ICommand ExecuteWorkflowCommand { get; }
-    public ICommand BrowseFileCommand { get; }
     public ICommand MoveUpCommand { get; }
     public ICommand MoveDownCommand { get; }
     public ICommand SaveWorkflowCommand { get; }
@@ -222,42 +220,6 @@ public class WorkflowViewModel : BindableBase
         finally
         {
             IsExecuting = false;
-        }
-    }
-
-    private void BrowseFile(StepParameter? param)
-    {
-        if (param == null) return;
-
-        bool isReadFile = SelectedStep?.StepType == "ReadFile";
-
-        if (isReadFile)
-        {
-            var dialog = new Microsoft.Win32.OpenFileDialog
-            {
-                Title = "选择文件",
-                Filter = "所有文件 (*.*)|*.*"
-            };
-
-            if (dialog.ShowDialog() == true)
-            {
-                param.Value = dialog.FileName;
-                _logService.AppendLog($"选择文件: {dialog.FileName}");
-            }
-        }
-        else
-        {
-            var dialog = new Microsoft.Win32.SaveFileDialog
-            {
-                Title = "选择或输入文件名",
-                Filter = "所有文件 (*.*)|*.*"
-            };
-
-            if (dialog.ShowDialog() == true)
-            {
-                param.Value = dialog.FileName;
-                _logService.AppendLog($"选择文件: {dialog.FileName}");
-            }
         }
     }
 

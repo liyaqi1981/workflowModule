@@ -6,7 +6,6 @@
              xmlns:local="clr-namespace:OpenCodeDemo.Views"
              xmlns:vm="clr-namespace:OpenCodeDemo.ViewModels"
              xmlns:converters="clr-namespace:OpenCodeDemo.Converters"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
     <UserControl.Resources>
@@ -54,10 +53,9 @@
         </Grid>
 
         <GroupBox Grid.Row="1" Grid.Column="1" Header="步骤参数" Margin="5,0,0,5">
-            <xctk:PropertyGrid NameColumnWidth="120"
-                               SelectedObject="{Binding SelectedConfig}"
-                               Margin="5"
-                               ShowTitle="False"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                <local:DynamicPropertyPanel Config="{Binding SelectedConfig}"/>
+            </ScrollViewer>
         </GroupBox>
 
         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="执行日志:" Margin="0,5,0,5"/>

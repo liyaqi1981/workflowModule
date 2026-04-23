@@ -1,62 +1,79 @@
+using System.Reflection;
 using OpenCodeDemo.Models;
 
 namespace OpenCodeDemo.Services;
 
 public class WorkflowService : IWorkflowService
 {
-    private readonly Dictionary<string, IStepExecutor> _executors = new();
+    private readonly IStepExecutorRegistry _registry;
 
     public WorkflowService()
     {
-        RegisterExecutor(new DelayStepExecutor());
-        RegisterExecutor(new MessageBoxStepExecutor());
-        RegisterExecutor(new ReadFileStepExecutor());
-        RegisterExecutor(new WriteFileStepExecutor());
+        _registry = new StepExecutorRegistry();
+        RegisterBuiltInSteps();
     }
 
-    private void RegisterExecutor(IStepExecutor executor)
+    private void RegisterBuiltInSteps()
     {
-        _executors[executor.StepType] = executor;
+        var configTypes = Assembly.GetExecutingAssembly().GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && t.IsSubclassOf(typeof(StepConfigBase)));
+
+        foreach (var configType in configTypes)
+        {
+            var stepType = configType.Name.Replace("StepConfig", "");
+            var props = configType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.Name != "StepType");
+
+            var stepDef = new StepDefinition
+            {
+                Type = stepType,
+                Name = GetStepName(stepType),
+                Description = GetStepDescription(stepType),
+                ParameterNames = props.Select(p => p.Name).ToList()
+            };
+
+            if (_registry is StepExecutorRegistry r)
+            {
+                r.AddStepDefinition(stepDef);
+            }
+        }
+    }
+
+    private string GetStepName(string stepType)
+    {
+        return stepType switch
+        {
+            "Delay" => "延迟步骤",
+            "MessageBox" => "消息框步骤",
+            "ReadFile" => "读取文件步骤",
+            "WriteFile" => "写入文件步骤",
+            "CvFindDots" => "定位灯珠步骤",
+            _ => stepType
+        };
+    }
+
+    private string GetStepDescription(string stepType)
+    {
+        return stepType switch
+        {
+            "Delay" => "等待指定毫秒数",
+            "MessageBox" => "显示一个消息框",
+            "ReadFile" => "读取文件内容",
+            "WriteFile" => "写入内容到文件",
+            "CvFindDots" => "调用cvOled定位灯珠",
+            _ => ""
+        };
     }
 
     public IReadOnlyList<StepDefinition> GetAvailableSteps()
     {
-        return new List<StepDefinition>
-        {
-            new StepDefinition
-            {
-                Type = "Delay",
-                Name = "延迟步骤",
-                Description = "等待指定毫秒数",
-                ParameterNames = new List<string> { "Duration (ms)" }
-            },
-            new StepDefinition
-            {
-                Type = "MessageBox",
-                Name = "消息框步骤",
-                Description = "显示一个消息框",
-                ParameterNames = new List<string> { "Message" }
-            },
-            new StepDefinition
-            {
-                Type = "ReadFile",
-                Name = "读取文件步骤",
-                Description = "读取文件内容",
-                ParameterNames = new List<string> { "File Path" }
-            },
-            new StepDefinition
-            {
-                Type = "WriteFile",
-                Name = "写入文件步骤",
-                Description = "写入内容到文件",
-                ParameterNames = new List<string> { "File Path", "Content" }
-            }
-        };
+        return _registry.GetAvailableSteps();
     }
 
     public async Task<bool> ExecuteStepAsync(WorkflowStep step, Action<string, StepLogLevel> progressCallback)
     {
-        if (_executors.TryGetValue(step.StepType, out var executor))
+        var executor = _registry.GetExecutor(step.StepType);
+        if (executor != null)
         {
             return await executor.ExecuteAsync(step, progressCallback);
         }

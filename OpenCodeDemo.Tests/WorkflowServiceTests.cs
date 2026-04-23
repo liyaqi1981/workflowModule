@@ -7,16 +7,17 @@ namespace OpenCodeDemo.Tests;
 public class WorkflowServiceTests
 {
     [Fact]
-    public void GetAvailableSteps_ReturnsFourStepTypes()
+    public void GetAvailableSteps_ReturnsFiveStepTypes()
     {
         var service = new WorkflowService();
         var steps = service.GetAvailableSteps();
 
-        steps.Should().HaveCount(4);
+        steps.Should().HaveCount(5);
         steps.Should().Contain(s => s.Type == "Delay");
         steps.Should().Contain(s => s.Type == "MessageBox");
         steps.Should().Contain(s => s.Type == "ReadFile");
         steps.Should().Contain(s => s.Type == "WriteFile");
+        steps.Should().Contain(s => s.Type == "CvFindDots");
     }
 
     [Fact]
@@ -27,7 +28,7 @@ public class WorkflowServiceTests
         {
             Name = "Test Delay",
             StepType = "Delay",
-            Parameters = new List<StepParameter> { new StepParameter { Name = "Duration (ms)", Value = "100" } }
+            Parameters = new List<StepParameter> { new StepParameter { Name = "Delay", Value = "100" } }
         };
 
         var logs = new List<string>();
@@ -47,13 +48,13 @@ public class WorkflowServiceTests
             {
                 Name = "Step 1",
                 StepType = "Delay",
-                Parameters = new List<StepParameter> { new StepParameter { Name = "Duration (ms)", Value = "50" } }
+                Parameters = new List<StepParameter> { new StepParameter { Name = "Delay", Value = "50" } }
             },
             new WorkflowStep
             {
                 Name = "Step 2",
                 StepType = "Delay",
-                Parameters = new List<StepParameter> { new StepParameter { Name = "Duration (ms)", Value = "50" } }
+                Parameters = new List<StepParameter> { new StepParameter { Name = "Delay", Value = "50" } }
             }
         };
 
@@ -85,7 +86,7 @@ public class WorkflowServiceTests
         {
             Name = "Test Delay",
             StepType = "Delay",
-            Parameters = new List<StepParameter> { new StepParameter { Name = "Duration (ms)", Value = "200" } }
+            Parameters = new List<StepParameter> { new StepParameter { Name = "Delay", Value = "200" } }
         };
 
         var startTime = DateTime.Now;
@@ -102,16 +103,21 @@ public class WorkflowServiceTests
         var steps = service.GetAvailableSteps();
 
         var delayStep = steps.First(s => s.Type == "Delay");
-        delayStep.ParameterNames.Should().Contain("Duration (ms)");
+        delayStep.ParameterNames.Should().Contain("Delay");
 
         var messageBoxStep = steps.First(s => s.Type == "MessageBox");
         messageBoxStep.ParameterNames.Should().Contain("Message");
 
         var readFileStep = steps.First(s => s.Type == "ReadFile");
-        readFileStep.ParameterNames.Should().Contain("File Path");
+        readFileStep.ParameterNames.Should().Contain("FilePath");
 
         var writeFileStep = steps.First(s => s.Type == "WriteFile");
-        writeFileStep.ParameterNames.Should().Contain("File Path");
+        writeFileStep.ParameterNames.Should().Contain("FilePath");
         writeFileStep.ParameterNames.Should().Contain("Content");
+
+        var cvFindDotsStep = steps.First(s => s.Type == "CvFindDots");
+        cvFindDotsStep.ParameterNames.Should().Contain("ImagePath");
+        cvFindDotsStep.ParameterNames.Should().Contain("CfgJson");
+        cvFindDotsStep.ParameterNames.Should().Contain("PositionPath");
     }
 }

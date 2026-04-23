@@ -24,14 +24,7 @@ public class DelayStepConfig : StepConfigBase
     public int Delay
     {
         get => _delay;
-        set
-        {
-            if (_delay != value)
-            {
-                _delay = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_delay != value) { _delay = value; OnPropertyChanged(); } }
     }
 }
 
@@ -45,14 +38,7 @@ public class MessageBoxStepConfig : StepConfigBase
     public string Message
     {
         get => _message;
-        set
-        {
-            if (_message != value)
-            {
-                _message = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_message != value) { _message = value; OnPropertyChanged(); } }
     }
 }
 
@@ -63,17 +49,11 @@ public class ReadFileStepConfig : StepConfigBase
     public override string StepType => "ReadFile";
 
     [DisplayName("文件路径")]
+    [BrowsePath(BrowsePathType.OpenFile)]
     public string FilePath
     {
         get => _filePath;
-        set
-        {
-            if (_filePath != value)
-            {
-                _filePath = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_filePath != value) { _filePath = value; OnPropertyChanged(); } }
     }
 }
 
@@ -85,30 +65,49 @@ public class WriteFileStepConfig : StepConfigBase
     public override string StepType => "WriteFile";
 
     [DisplayName("文件路径")]
+    [BrowsePath(BrowsePathType.SaveFile)]
     public string FilePath
     {
         get => _filePath;
-        set
-        {
-            if (_filePath != value)
-            {
-                _filePath = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_filePath != value) { _filePath = value; OnPropertyChanged(); } }
     }
 
     [DisplayName("文件内容")]
     public string Content
     {
         get => _content;
-        set
-        {
-            if (_content != value)
-            {
-                _content = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_content != value) { _content = value; OnPropertyChanged(); } }
+    }
+}
+
+public class CvFindDotsStepConfig : StepConfigBase
+{
+    private string _imagePath = string.Empty;
+    private string _cfgJson = string.Empty;
+    private string _positionPath = string.Empty;
+
+    public override string StepType => "CvFindDots";
+
+    [DisplayName("图像路径")]
+    [BrowsePath(BrowsePathType.ImageFile)]
+    public string ImagePath
+    {
+        get => _imagePath;
+        set { if (_imagePath != value) { _imagePath = value; OnPropertyChanged(); } }
+    }
+
+    [DisplayName("配置JSON")]
+    public string CfgJson
+    {
+        get => _cfgJson;
+        set { if (_cfgJson != value) { _cfgJson = value; OnPropertyChanged(); } }
+    }
+
+    [DisplayName("位置输出路径")]
+    [BrowsePath(BrowsePathType.PositionFile)]
+    public string PositionPath
+    {
+        get => _positionPath;
+        set { if (_positionPath != value) { _positionPath = value; OnPropertyChanged(); } }
     }
 }
