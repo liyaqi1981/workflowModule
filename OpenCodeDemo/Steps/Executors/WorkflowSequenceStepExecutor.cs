@@ -66,7 +66,15 @@ public class WorkflowSequenceStepExecutor : IStepExecutor
             GetDataStepExecutor.LastImageData = imageData;
 
             var algorithm = _registry.GetAlgorithmService(config.AlgorithmName);
-            var result = await algorithm.ComputeAsync(imageData, "");
+            Dictionary<string, object> result;
+            if (config.IsAsync)
+            {
+                result = await Task.Run(() => algorithm.Compute(imageData, ""));
+            }
+            else
+            {
+                result = algorithm.Compute(imageData, "");
+            }
             progressCallback?.Invoke($"[WorkflowSequence] 4. 图像处理完成: {algorithm.Name}, count={result["count"]}", StepLogLevel.INFO);
 
             progressCallback?.Invoke("[WorkflowSequence] === Sequence completed ===", StepLogLevel.INFO);

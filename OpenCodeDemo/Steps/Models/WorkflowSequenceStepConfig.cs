@@ -15,6 +15,7 @@ public class WorkflowSequenceStepConfig : StepConfigBase
     private string _algorithmName = "BlobDetect";
     private string _sourceStepId = string.Empty;
     private bool _continueOnError = true;
+    private bool _isAsync = false;
 
     public override string StepType => "WorkflowSequence";
 
@@ -103,6 +104,13 @@ public class WorkflowSequenceStepConfig : StepConfigBase
     {
         get => _continueOnError;
         set { if (_continueOnError != value) { _continueOnError = value; OnPropertyChanged(); } }
+    }
+
+    [DisplayName("图像处理异步")]
+    public bool IsAsync
+    {
+        get => _isAsync;
+        set { if (_isAsync != value) { _isAsync = value; OnPropertyChanged(); } }
     }
 
     public bool IsCameraCapture() => DataSourceType == "CameraCapture";
