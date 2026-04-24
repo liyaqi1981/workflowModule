@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OpenCodeDemo")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0452a3b3820ace4c6d085208cbdf8d0e67d6dd23")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7c3ad481b1c85d5ea467ca5e8a38c0f25e24ef60")]
 [assembly: System.Reflection.AssemblyProductAttribute("OpenCodeDemo")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OpenCodeDemo")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

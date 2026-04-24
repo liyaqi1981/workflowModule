@@ -49,3 +49,14 @@ public class StepOptionsAttribute : Attribute
         Options = options.ToList();
     }
 }
+
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+public class StepOptionsSourceAttribute : Attribute
+{
+    public string SourcePropertyName { get; }
+
+    public StepOptionsSourceAttribute(string sourcePropertyName)
+    {
+        SourcePropertyName = sourcePropertyName;
+    }
+}

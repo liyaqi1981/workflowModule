@@ -22,6 +22,7 @@ public class WorkflowViewModel : BindableBase
     private bool _isExecuting;
     private string _workflowName = string.Empty;
     private string _workflowDescription = string.Empty;
+    private List<string> _sourceStepOptions = new();
 
     public WorkflowViewModel() : this(new WorkflowService(), new LogService())
     {
@@ -58,6 +59,12 @@ public class WorkflowViewModel : BindableBase
         }
     }
 
+    public List<string> SourceStepOptions
+    {
+        get => _sourceStepOptions;
+        private set => SetProperty(ref _sourceStepOptions, value);
+    }
+
     public WorkflowStep? SelectedStep
     {
         get => _selectedStep;
@@ -66,6 +73,7 @@ public class WorkflowViewModel : BindableBase
             if (SetProperty(ref _selectedStep, value))
             {
                 UpdateSelectedConfig();
+                UpdateSourceStepOptions();
                 ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
@@ -156,6 +164,23 @@ public class WorkflowViewModel : BindableBase
         {
             SelectedConfig = null;
         }
+    }
+
+    private void UpdateSourceStepOptions()
+    {
+        var stepsWithImageData = new List<string>();
+        for (int i = 0; i < Steps.Count; i++)
+        {
+            var step = Steps[i];
+            if (step == SelectedStep) continue;
+            var stepType = step.StepType;
+            if (stepType == "GetData" || stepType == "ImageProcess" || stepType == "WorkflowSequence" || stepType == "CvFindDots")
+            {
+                stepsWithImageData.Add($"{step.StepIndex + 1}. {step.Name}");
+            }
+        }
+        SourceStepOptions = stepsWithImageData;
+        RaisePropertyChanged(nameof(SourceStepOptions));
     }
 
     private void OnConfigPropertyChanged(object? sender, PropertyChangedEventArgs e)

@@ -51,3 +51,6 @@ D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\ru\Xceed.Wpf
 D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\sv\Xceed.Wpf.AvalonDock.resources.dll
 D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\zh-Hans\Xceed.Wpf.AvalonDock.resources.dll
 D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\cvOled.dll
+D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\OpenCvSharp.dll
+D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\OpenCvSharpExtern.dll
+D:\repos\opencodeTest\OpenCodeDemo\bin\Debug\net9.0-windows\win-x64\opencv_videoio_ffmpeg490_64.dll

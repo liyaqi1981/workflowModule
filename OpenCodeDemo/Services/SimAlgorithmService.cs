@@ -37,6 +37,17 @@ public class SimAlgorithmService : IAlgorithmService
 
     private Task<Dictionary<string, object>> SimComputeAsync(string paramPath)
     {
+        return Task.FromResult(SimCompute(paramPath));
+    }
+
+    public Dictionary<string, object> Compute(ImageData image, string paramPath)
+    {
+        _log.AppendLog($"[{Name}] Compute(image={image.Width}x{image.Height}, paramPath={paramPath})", StepLogLevel.INFO);
+        return SimCompute(paramPath);
+    }
+
+    private Dictionary<string, object> SimCompute(string paramPath)
+    {
         var result = new Dictionary<string, object>
         {
             { "centerX", 100.5 },
@@ -45,7 +56,7 @@ public class SimAlgorithmService : IAlgorithmService
             { "count", 5 }
         };
         _log.AppendLog($"[{Name}] Computation complete: center=({result["centerX"]}, {result["centerY"]}), radius={result["radius"]}, count={result["count"]}", StepLogLevel.INFO);
-        return Task.FromResult(result);
+        return result;
     }
 }
 
@@ -126,5 +137,31 @@ public class SaveImageAlgorithmService : IAlgorithmService
             }
             return result;
         });
+    }
+
+    public Dictionary<string, object> Compute(ImageData image, string paramPath)
+    {
+        _log.AppendLog($"[SaveImage] Save image {image.Width}x{image.Height} to {paramPath}", StepLogLevel.INFO);
+        var result = new Dictionary<string, object>();
+        try
+        {
+            using var mat = image.ToMat();
+            var dir = Path.GetDirectoryName(paramPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            Cv2.ImWrite(paramPath, mat);
+            result["success"] = true;
+            result["path"] = paramPath;
+            _log.AppendLog($"[SaveImage] Image saved to {paramPath}", StepLogLevel.INFO);
+        }
+        catch (Exception ex)
+        {
+            result["success"] = false;
+            result["error"] = ex.Message;
+            _log.AppendLog($"[SaveImage] Error: {ex.Message}", StepLogLevel.ERROR);
+        }
+        return result;
     }
 }

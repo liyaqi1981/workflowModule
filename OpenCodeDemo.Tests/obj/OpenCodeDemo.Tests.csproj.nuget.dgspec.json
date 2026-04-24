@@ -154,6 +154,14 @@
               "target": "Package",
               "version": "[4.6.1, )"
             },
+            "OpenCvSharp4": {
+              "target": "Package",
+              "version": "[4.9.0.20240103, )"
+            },
+            "OpenCvSharp4.runtime.win": {
+              "target": "Package",
+              "version": "[4.9.0.20240103, )"
+            },
             "Prism.Unity": {
               "target": "Package",
               "version": "[9.0.537, )"

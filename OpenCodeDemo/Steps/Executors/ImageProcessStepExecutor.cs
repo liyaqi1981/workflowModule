@@ -28,7 +28,7 @@ public class ImageProcessStepExecutor : IStepExecutor
             }
 
             var algorithm = _registry.GetAlgorithmService(config.AlgorithmName);
-            progressCallback?.Invoke($"[ImageProcess] Using algorithm: {algorithm.Name} ({algorithm.Description})", StepLogLevel.INFO);
+            progressCallback?.Invoke($"[ImageProcess] Using algorithm: {algorithm.Name} ({algorithm.Description}), async={config.IsAsync}", StepLogLevel.INFO);
 
             ImageData? imageData = GetDataStepExecutor.LastImageData;
             if (imageData == null)
@@ -37,7 +37,15 @@ public class ImageProcessStepExecutor : IStepExecutor
                 return false;
             }
 
-            var result = await algorithm.ComputeAsync(imageData, config.ParamPath);
+            Dictionary<string, object> result;
+            if (config.IsAsync)
+            {
+                result = await Task.Run(() => algorithm.Compute(imageData, config.ParamPath));
+            }
+            else
+            {
+                result = algorithm.Compute(imageData, config.ParamPath);
+            }
 
             progressCallback?.Invoke($"[ImageProcess] Result: center=({result["centerX"]}, {result["centerY"]}), count={result["count"]}", StepLogLevel.INFO);
             return true;
