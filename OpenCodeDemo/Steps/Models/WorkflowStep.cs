@@ -10,6 +10,8 @@ public class WorkflowStep : INotifyPropertyChanged
     private string _description = string.Empty;
     private string _stepType = string.Empty;
     private List<StepParameter> _parameters = new();
+    private StepConfigBase? _config;
+    private int _stepIndex = -1;
 
     public string Id
     {
@@ -20,8 +22,10 @@ public class WorkflowStep : INotifyPropertyChanged
     public string Name
     {
         get => _name;
-        set { _name = value; OnPropertyChanged(); }
+        set { _name = value; OnPropertyChanged(); OnPropertyChanged(nameof(DisplayName)); }
     }
+
+    public string DisplayName => StepIndex >= 0 ? $"{StepIndex + 1}. {Name}" : Name;
 
     public string Description
     {
@@ -39,6 +43,18 @@ public class WorkflowStep : INotifyPropertyChanged
     {
         get => _parameters;
         set { _parameters = value; OnPropertyChanged(); }
+    }
+
+    public StepConfigBase? Config
+    {
+        get => _config;
+        set { _config = value; OnPropertyChanged(); }
+    }
+
+    public int StepIndex
+    {
+        get => _stepIndex;
+        set { _stepIndex = value; OnPropertyChanged(); OnPropertyChanged(nameof(DisplayName)); }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

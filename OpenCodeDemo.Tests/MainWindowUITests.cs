@@ -6,11 +6,20 @@ using FluentAssertions;
 using OpenCodeDemo.Views;
 using OpenCodeDemo.ViewModels;
 using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
 namespace OpenCodeDemo.Tests;
 
 public class MainWindowUITests
 {
+    private WorkflowViewModel CreateViewModel()
+    {
+        var log = new LogService();
+        var registry = new ServiceRegistry(log);
+        ServiceLocator.Initialize(registry, log);
+        return new WorkflowViewModel();
+    }
+
     [Fact]
     public void MainWindow_Loaded_HasCorrectTitle()
     {
@@ -19,7 +28,7 @@ public class MainWindowUITests
         {
             try
             {
-                var viewModel = new WorkflowViewModel();
+                var viewModel = CreateViewModel();
                 var window = new MainWindow(viewModel);
                 window.Title.Should().Be("OpenCodeDemo - 流程编排与执行");
                 tcs.SetResult(true);
@@ -46,7 +55,7 @@ public class MainWindowUITests
         {
             try
             {
-                var viewModel = new WorkflowViewModel();
+                var viewModel = CreateViewModel();
                 var window = new MainWindow(viewModel);
                 var contentControl = window.Content as ContentControl;
                 contentControl.Should().NotBeNull();
@@ -74,7 +83,7 @@ public class MainWindowUITests
         {
             try
             {
-                var viewModel = new WorkflowViewModel();
+                var viewModel = CreateViewModel();
                 var window = new MainWindow(viewModel);
                 window.DataContext.Should().BeOfType<WorkflowViewModel>();
                 tcs.SetResult(true);
@@ -96,23 +105,23 @@ public class MainWindowUITests
     [Fact]
     public void MainWindowViewModel_InitialState_HasNoSteps()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         viewModel.Steps.Should().BeEmpty();
     }
 
     [Fact]
-    public void MainWindowViewModel_InitialState_HasFiveAvailableSteps()
+    public void MainWindowViewModel_InitialState_HasEightAvailableSteps()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
-        viewModel.AvailableSteps.Should().HaveCount(5);
+        viewModel.AvailableSteps.Should().HaveCount(9);
     }
 
     [Fact]
     public void MainWindowViewModel_InitialState_IsNotExecuting()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         viewModel.IsExecuting.Should().BeFalse();
     }
@@ -120,7 +129,7 @@ public class MainWindowUITests
     [Fact]
     public void MainWindowViewModel_InitialState_LogMessagesIsEmpty()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         viewModel.LogMessages.Should().BeEmpty();
     }
@@ -128,7 +137,7 @@ public class MainWindowUITests
     [Fact]
     public void AddStepCommand_CanExecute_IsTrueInitially()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         var cmd = (Prism.Commands.DelegateCommand<StepDefinition>)viewModel.AddStepCommand;
         var definition = viewModel.AvailableSteps.First();
@@ -138,24 +147,24 @@ public class MainWindowUITests
     [Fact]
     public void StepDefinition_HasCorrectProperties()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         var delayStep = viewModel.AvailableSteps.First(s => s.Type == "Delay");
-        delayStep.Name.Should().Be("延迟步骤");
+        delayStep.Name.Should().Be("延迟");
         delayStep.Description.Should().Be("等待指定毫秒数");
         delayStep.ParameterNames.Should().Contain("Delay");
 
         var msgBoxStep = viewModel.AvailableSteps.First(s => s.Type == "MessageBox");
-        msgBoxStep.Name.Should().Be("消息框步骤");
+        msgBoxStep.Name.Should().Be("消息框");
         msgBoxStep.Description.Should().Be("显示一个消息框");
         msgBoxStep.ParameterNames.Should().Contain("Message");
 
         var readFileStep = viewModel.AvailableSteps.First(s => s.Type == "ReadFile");
-        readFileStep.Name.Should().Be("读取文件步骤");
+        readFileStep.Name.Should().Be("读取文件");
         readFileStep.Description.Should().Be("读取文件内容");
 
         var writeFileStep = viewModel.AvailableSteps.First(s => s.Type == "WriteFile");
-        writeFileStep.Name.Should().Be("写入文件步骤");
+        writeFileStep.Name.Should().Be("写入文件");
         writeFileStep.Description.Should().Be("写入内容到文件");
     }
 
@@ -167,7 +176,7 @@ public class MainWindowUITests
         {
             try
             {
-                var viewModel = new WorkflowViewModel();
+                var viewModel = CreateViewModel();
                 var window = new MainWindow(viewModel);
                 window.Show();
                 var contentControl = ((ContentControl)window.Content);

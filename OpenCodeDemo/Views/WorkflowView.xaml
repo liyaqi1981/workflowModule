@@ -48,7 +48,7 @@
             </StackPanel>
 
             <GroupBox Grid.Column="1" Header="步骤列表">
-                <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="Name" Margin="5"/>
+                <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="DisplayName" Margin="5"/>
             </GroupBox>
         </Grid>
 

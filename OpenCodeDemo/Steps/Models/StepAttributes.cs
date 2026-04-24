@@ -35,5 +35,17 @@ public enum BrowsePathType
     OpenFile,
     SaveFile,
     ImageFile,
-    PositionFile
+    PositionFile,
+    Folder
+}
+
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+public class StepOptionsAttribute : Attribute
+{
+    public List<string> Options { get; }
+
+    public StepOptionsAttribute(params string[] options)
+    {
+        Options = options.ToList();
+    }
 }

@@ -20,6 +20,8 @@ public class WorkflowViewModel : BindableBase
     private WorkflowStep? _selectedStep;
     private StepConfigBase? _selectedConfig;
     private bool _isExecuting;
+    private string _workflowName = string.Empty;
+    private string _workflowDescription = string.Empty;
 
     public WorkflowViewModel() : this(new WorkflowService(), new LogService())
     {
@@ -91,6 +93,18 @@ public class WorkflowViewModel : BindableBase
         }
     }
 
+    public string WorkflowName
+    {
+        get => _workflowName;
+        set => SetProperty(ref _workflowName, value);
+    }
+
+    public string WorkflowDescription
+    {
+        get => _workflowDescription;
+        set => SetProperty(ref _workflowDescription, value);
+    }
+
     public ObservableCollection<StepDefinition> AvailableSteps { get; } = new();
 
     public ICommand AddStepCommand { get; }
@@ -148,6 +162,7 @@ public class WorkflowViewModel : BindableBase
     {
         if (_selectedStep == null || _selectedConfig == null) return;
         StepConfigFactory.UpdateStep(_selectedConfig, _selectedStep);
+        _selectedStep.Config = _selectedConfig;
     }
 
     private void AddStep(StepDefinition? definition)
@@ -181,6 +196,7 @@ public class WorkflowViewModel : BindableBase
         };
 
         Steps.Add(step);
+        UpdateStepIndices();
         SelectedStep = step;
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
@@ -193,6 +209,7 @@ public class WorkflowViewModel : BindableBase
         {
             var stepName = SelectedStep.Name;
             Steps.Remove(SelectedStep);
+            UpdateStepIndices();
             SelectedStep = Steps.LastOrDefault();
             ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
@@ -231,6 +248,7 @@ public class WorkflowViewModel : BindableBase
         if (index > 0)
         {
             Steps.Move(index, index - 1);
+            UpdateStepIndices();
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"步骤向上移动: {SelectedStep.Name}");
@@ -246,6 +264,7 @@ public class WorkflowViewModel : BindableBase
         if (index < Steps.Count - 1)
         {
             Steps.Move(index, index + 1);
+            UpdateStepIndices();
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"步骤向下移动: {SelectedStep.Name}");
@@ -253,6 +272,14 @@ public class WorkflowViewModel : BindableBase
     }
 
     private bool CanMoveDown() => SelectedStep != null && Steps.IndexOf(SelectedStep) < Steps.Count - 1;
+
+    private void UpdateStepIndices()
+    {
+        for (int i = 0; i < Steps.Count; i++)
+        {
+            Steps[i].StepIndex = i;
+        }
+    }
 
     private void SaveWorkflow()
     {
@@ -267,6 +294,9 @@ public class WorkflowViewModel : BindableBase
         {
             var workflowData = new WorkflowData
             {
+                Id = Guid.NewGuid().ToString(),
+                Name = WorkflowName,
+                Description = WorkflowDescription,
                 Steps = Steps.ToList()
             };
 
@@ -303,6 +333,15 @@ public class WorkflowViewModel : BindableBase
                 var workflowData = JsonSerializer.Deserialize<WorkflowData>(json, options);
                 if (workflowData?.Steps != null)
                 {
+                    if (!string.IsNullOrEmpty(workflowData.Name))
+                    {
+                        WorkflowName = workflowData.Name;
+                    }
+                    if (!string.IsNullOrEmpty(workflowData.Description))
+                    {
+                        WorkflowDescription = workflowData.Description;
+                    }
+
                     Steps.Clear();
                     foreach (var step in workflowData.Steps)
                     {
@@ -316,6 +355,7 @@ public class WorkflowViewModel : BindableBase
                         }
                         Steps.Add(step);
                     }
+                    UpdateStepIndices();
                     SelectedStep = Steps.FirstOrDefault();
                     ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
                     ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
@@ -342,6 +382,9 @@ public class WorkflowViewModel : BindableBase
 
     private class WorkflowData
     {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public List<WorkflowStep> Steps { get; set; } = new();
     }
 }

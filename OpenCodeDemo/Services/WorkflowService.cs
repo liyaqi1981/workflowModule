@@ -1,5 +1,6 @@
 using System.Reflection;
 using OpenCodeDemo.Steps.Executors;
+using OpenCodeDemo.Steps.Factory;
 using OpenCodeDemo.Steps.Models;
 
 namespace OpenCodeDemo.Services;
@@ -25,12 +26,23 @@ public class WorkflowService : IWorkflowService
             var props = configType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(p => p.Name != "StepType");
 
+            var parameterOptions = new Dictionary<string, List<string>>();
+            foreach (var prop in props)
+            {
+                var optionsAttr = prop.GetCustomAttribute<StepOptionsAttribute>();
+                if (optionsAttr != null)
+                {
+                    parameterOptions[prop.Name] = optionsAttr.Options;
+                }
+            }
+
             var stepDef = new StepDefinition
             {
                 Type = stepType,
                 Name = GetStepName(stepType),
                 Description = GetStepDescription(stepType),
-                ParameterNames = props.Select(p => p.Name).ToList()
+                ParameterNames = props.Select(p => p.Name).ToList(),
+                ParameterOptions = parameterOptions
             };
 
             if (_registry is StepExecutorRegistry r)
@@ -44,11 +56,15 @@ public class WorkflowService : IWorkflowService
     {
         return stepType switch
         {
-            "Delay" => "延迟步骤",
-            "MessageBox" => "消息框步骤",
-            "ReadFile" => "读取文件步骤",
-            "WriteFile" => "写入文件步骤",
-            "CvFindDots" => "定位灯珠步骤",
+            "Delay" => "延迟",
+            "MessageBox" => "消息框",
+            "ReadFile" => "读取文件",
+            "WriteFile" => "写入文件",
+            "CvFindDots" => "定位灯珠",
+            "PGSwitch" => "PG操作",
+            "GetData" => "获取数据",
+            "ImageProcess" => "图像处理",
+            "WorkflowSequence" => "复合流程",
             _ => stepType
         };
     }
@@ -62,6 +78,10 @@ public class WorkflowService : IWorkflowService
             "ReadFile" => "读取文件内容",
             "WriteFile" => "写入内容到文件",
             "CvFindDots" => "调用cvOled定位灯珠",
+            "PGSwitch" => "PG按名称切图",
+            "GetData" => "获取图像数据(相机/文件/前一步)",
+            "ImageProcess" => "使用算法进行计算",
+            "WorkflowSequence" => "执行PG切图→延时→获取数据→图像处理",
             _ => ""
         };
     }
@@ -76,6 +96,10 @@ public class WorkflowService : IWorkflowService
         var executor = _registry.GetExecutor(step.StepType);
         if (executor != null)
         {
+            if (step.Config == null)
+            {
+                step.Config = StepConfigFactory.CreateConfig(step);
+            }
             return await executor.ExecuteAsync(step, progressCallback);
         }
 
@@ -87,16 +111,23 @@ public class WorkflowService : IWorkflowService
     {
         var results = new List<bool>();
 
-        for (int i = 0; i < steps.Count; i++)
+        try
         {
-            progressCallback?.Invoke($"--- Step {i + 1}/{steps.Count}: {steps[i].Name} ---", StepLogLevel.INFO);
-            var result = await ExecuteStepAsync(steps[i], progressCallback);
-            results.Add(result);
-
-            if (!result)
+            for (int i = 0; i < steps.Count; i++)
             {
-                progressCallback?.Invoke($"Step {i + 1} failed, continuing...", StepLogLevel.WARNING);
+                progressCallback?.Invoke($"--- Step {i + 1}/{steps.Count}: {steps[i].Name} ---", StepLogLevel.INFO);
+                var result = await ExecuteStepAsync(steps[i], progressCallback);
+                results.Add(result);
+
+                if (!result)
+                {
+                    progressCallback?.Invoke($"Step {i + 1} failed, continuing...", StepLogLevel.WARNING);
+                }
             }
+        }
+        finally
+        {
+            ImageDataStore.Instance.Clear();
         }
 
         return results;

@@ -1,41 +1,53 @@
 using FluentAssertions;
 using OpenCodeDemo.Steps.Models;
 using OpenCodeDemo.ViewModels;
+using OpenCodeDemo.Services;
 
 namespace OpenCodeDemo.Tests;
 
 public class WorkflowViewModelTests
 {
-    [Fact]
-    public void AvailableSteps_LoadedWithFiveSteps()
+    private WorkflowViewModel CreateViewModel()
     {
-        var viewModel = new WorkflowViewModel();
+        var log = new LogService();
+        var registry = new ServiceRegistry(log);
+        ServiceLocator.Initialize(registry, log);
+        return new WorkflowViewModel();
+    }
 
-        viewModel.AvailableSteps.Should().HaveCount(5);
+    [Fact]
+    public void AvailableSteps_LoadedWithEightSteps()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.AvailableSteps.Should().HaveCount(9);
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "Delay");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "MessageBox");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "ReadFile");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "WriteFile");
         viewModel.AvailableSteps.Should().Contain(s => s.Type == "CvFindDots");
+        viewModel.AvailableSteps.Should().Contain(s => s.Type == "PGSwitch");
+        viewModel.AvailableSteps.Should().Contain(s => s.Type == "GetData");
+        viewModel.AvailableSteps.Should().Contain(s => s.Type == "ImageProcess");
     }
 
     [Fact]
     public void AddStep_WithValidDefinition_AddsStepToList()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First(d => d.Type == "Delay");
 
         viewModel.AddStepCommand.Execute(definition);
 
         viewModel.Steps.Should().HaveCount(1);
         viewModel.Steps[0].StepType.Should().Be("Delay");
-        viewModel.Steps[0].Name.Should().Be("延迟步骤");
+        viewModel.Steps[0].Name.Should().Be("延迟");
     }
 
     [Fact]
     public void AddStep_WithNullDefinition_DoesNotAddStep()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         viewModel.AddStepCommand.Execute(null);
 
@@ -45,7 +57,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void RemoveStep_WithSelectedStep_RemovesFromList()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First();
         viewModel.AddStepCommand.Execute(definition);
         viewModel.SelectedStep = viewModel.Steps.First();
@@ -58,7 +70,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void RemoveStep_WithNoSelectedStep_DoesNothing()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         viewModel.RemoveStepCommand.Execute(null);
 
@@ -68,7 +80,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void SelectedStep_AfterRemoval_SelectsLastRemainingStep()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var def1 = viewModel.AvailableSteps.First(d => d.Type == "Delay");
         var def2 = viewModel.AvailableSteps.First(d => d.Type == "MessageBox");
         viewModel.AddStepCommand.Execute(def1);
@@ -84,7 +96,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void ExecuteWorkflowCommand_CanExecute_WhenStepsExistAndNotExecuting()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First();
         viewModel.AddStepCommand.Execute(definition);
 
@@ -95,7 +107,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void ExecuteWorkflowCommand_CannotExecute_WhenNoSteps()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
 
         var cmd = (Prism.Commands.DelegateCommand)viewModel.ExecuteWorkflowCommand;
         cmd.CanExecute().Should().BeFalse();
@@ -104,7 +116,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void ExecuteWorkflowCommand_CannotExecute_WhenExecuting()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First();
         viewModel.AddStepCommand.Execute(definition);
         viewModel.IsExecuting = true;
@@ -116,7 +128,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void AddStep_SetsSelectedStepToNewlyAddedStep()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First(d => d.Type == "WriteFile");
 
         viewModel.AddStepCommand.Execute(definition);
@@ -128,7 +140,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void AddStep_CreatesCorrectParameters_ForDelayStep()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First(d => d.Type == "Delay");
 
         viewModel.AddStepCommand.Execute(definition);
@@ -141,7 +153,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void AddStep_CreatesCorrectParameters_ForReadFileStep()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First(d => d.Type == "ReadFile");
 
         viewModel.AddStepCommand.Execute(definition);
@@ -154,7 +166,7 @@ public class WorkflowViewModelTests
     [Fact]
     public void AddStep_CreatesCorrectParameters_ForWriteFileStep()
     {
-        var viewModel = new WorkflowViewModel();
+        var viewModel = CreateViewModel();
         var definition = viewModel.AvailableSteps.First(d => d.Type == "WriteFile");
 
         viewModel.AddStepCommand.Execute(definition);

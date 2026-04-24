@@ -16,7 +16,14 @@ public partial class App : PrismApplication
 
     protected override void RegisterTypes(IContainerRegistry containerRegistry)
     {
-        containerRegistry.RegisterSingleton<ILogService, LogService>();
+        var log = new LogService();
+        var registry = new ServiceRegistry(log);
+        var imageStore = new ImageDataStore();
+        ServiceLocator.Initialize(registry, log);
+
+        containerRegistry.RegisterInstance<ILogService>(log);
+        containerRegistry.RegisterInstance<IServiceRegistry>(registry);
+        containerRegistry.RegisterInstance<IImageDataStore>(imageStore);
         containerRegistry.RegisterSingleton<ICvOledService, CvOledService>();
         containerRegistry.RegisterSingleton<IWorkflowService, WorkflowService>();
         containerRegistry.RegisterSingleton<WorkflowViewModel>();

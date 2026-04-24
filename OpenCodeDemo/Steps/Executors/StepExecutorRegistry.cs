@@ -1,5 +1,6 @@
 using System.Reflection;
 using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Services;
 
 namespace OpenCodeDemo.Steps.Executors;
 
@@ -17,21 +18,47 @@ public class StepExecutorRegistry : IStepExecutorRegistry
     private readonly Dictionary<string, Type> _configTypes = new();
     private readonly List<StepDefinition> _stepDefinitions = new();
 
+    private readonly IServiceRegistry _registry;
+    private readonly ILogService _log;
+
     public StepExecutorRegistry()
     {
+        _registry = ServiceLocator.Registry;
+        _log = ServiceLocator.Log;
         DiscoverExecutors();
     }
 
     private void DiscoverExecutors()
     {
         var executorType = typeof(IStepExecutor);
-        var assembly = executorType.Assembly;
 
-        foreach (var type in assembly.GetTypes())
+        var executorTypes = new[]
+        {
+            typeof(WorkflowSequenceStepExecutor),
+            typeof(PGSwitchStepExecutor),
+            typeof(GetDataStepExecutor),
+            typeof(ImageProcessStepExecutor),
+            typeof(DelayStepExecutor),
+            typeof(MessageBoxStepExecutor),
+            typeof(ReadFileStepExecutor),
+            typeof(WriteFileStepExecutor),
+            typeof(CvFindDotsStepExecutor)
+        };
+
+        foreach (var type in executorTypes)
         {
             if (type.IsClass && !type.IsAbstract && executorType.IsAssignableFrom(type))
             {
-                var executor = (IStepExecutor)Activator.CreateInstance(type)!;
+                IStepExecutor executor;
+                var ctorWithServices = type.GetConstructor(new[] { typeof(IServiceRegistry), typeof(ILogService) });
+                if (ctorWithServices != null)
+                {
+                    executor = (IStepExecutor)Activator.CreateInstance(type, _registry, _log)!;
+                }
+                else
+                {
+                    executor = (IStepExecutor)Activator.CreateInstance(type)!;
+                }
                 Register(executor);
             }
         }

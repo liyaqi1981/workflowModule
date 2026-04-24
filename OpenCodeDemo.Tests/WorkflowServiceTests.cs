@@ -6,24 +6,35 @@ namespace OpenCodeDemo.Tests;
 
 public class WorkflowServiceTests
 {
-    [Fact]
-    public void GetAvailableSteps_ReturnsFiveStepTypes()
+    private WorkflowService CreateService()
     {
-        var service = new WorkflowService();
+        var log = new LogService();
+        var registry = new ServiceRegistry(log);
+        ServiceLocator.Initialize(registry, log);
+        return new WorkflowService();
+    }
+
+    [Fact]
+    public void GetAvailableSteps_ReturnsEightStepTypes()
+    {
+        var service = CreateService();
         var steps = service.GetAvailableSteps();
 
-        steps.Should().HaveCount(5);
+        steps.Should().HaveCount(9);
         steps.Should().Contain(s => s.Type == "Delay");
         steps.Should().Contain(s => s.Type == "MessageBox");
         steps.Should().Contain(s => s.Type == "ReadFile");
         steps.Should().Contain(s => s.Type == "WriteFile");
         steps.Should().Contain(s => s.Type == "CvFindDots");
+        steps.Should().Contain(s => s.Type == "PGSwitch");
+        steps.Should().Contain(s => s.Type == "GetData");
+        steps.Should().Contain(s => s.Type == "ImageProcess");
     }
 
     [Fact]
     public async Task ExecuteStepAsync_DelayStep_ReturnsTrue()
     {
-        var service = new WorkflowService();
+        var service = CreateService();
         var step = new WorkflowStep
         {
             Name = "Test Delay",
@@ -41,7 +52,7 @@ public class WorkflowServiceTests
     [Fact]
     public async Task ExecuteWorkflowAsync_MultipleSteps_ExecutesInOrder()
     {
-        var service = new WorkflowService();
+        var service = CreateService();
         var steps = new List<WorkflowStep>
         {
             new WorkflowStep
@@ -68,7 +79,7 @@ public class WorkflowServiceTests
     [Fact]
     public async Task ExecuteStepAsync_UnknownStepType_ReturnsFalse()
     {
-        var service = new WorkflowService();
+        var service = CreateService();
         var step = new WorkflowStep { Name = "Unknown", StepType = "UnknownType" };
 
         var logs = new List<string>();
@@ -81,7 +92,7 @@ public class WorkflowServiceTests
     [Fact]
     public async Task ExecuteStepAsync_DelayStep_RespectsDuration()
     {
-        var service = new WorkflowService();
+        var service = CreateService();
         var step = new WorkflowStep
         {
             Name = "Test Delay",
@@ -99,7 +110,7 @@ public class WorkflowServiceTests
     [Fact]
     public void GetAvailableSteps_ContainsCorrectParameterNames()
     {
-        var service = new WorkflowService();
+        var service = CreateService();
         var steps = service.GetAvailableSteps();
 
         var delayStep = steps.First(s => s.Type == "Delay");

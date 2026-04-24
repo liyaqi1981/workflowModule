@@ -59,6 +59,7 @@ public class DynamicPropertyPanel : ItemsControl
     {
         var displayName = GetDisplayName(prop);
         var browseAttr = prop.GetCustomAttribute<BrowsePathAttribute>();
+        var stepOptionsAttr = prop.GetCustomAttribute<StepOptionsAttribute>();
 
         var panel = new WpfStackPanel { Margin = new Thickness(0, 0, 0, 10) };
 
@@ -66,7 +67,17 @@ public class DynamicPropertyPanel : ItemsControl
 
         if (prop.PropertyType == typeof(string))
         {
-            if (browseAttr != null)
+            if (stepOptionsAttr != null && stepOptionsAttr.Options.Count > 0)
+            {
+                var comboBox = new System.Windows.Controls.ComboBox { MinHeight = 24 };
+                foreach (var option in stepOptionsAttr.Options)
+                {
+                    comboBox.Items.Add(option);
+                }
+                comboBox.SetBinding(System.Windows.Controls.ComboBox.SelectedItemProperty, CreateBinding(prop));
+                panel.Children.Add(comboBox);
+            }
+            else if (browseAttr != null)
             {
                 var grid = new WpfGrid();
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
