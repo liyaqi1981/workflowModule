@@ -112,7 +112,8 @@ public class DynamicPropertyPanel : ItemsControl
             var numericUpDown = new IntegerUpDown
             {
                 Minimum = 0,
-                Maximum = 999999
+                Maximum = 999999,
+                ShowButtonSpinner = false
             };
             numericUpDown.SetBinding(IntegerUpDown.ValueProperty, CreateNumericBinding(prop, 0));
             panel.Children.Add(numericUpDown);
@@ -121,7 +122,8 @@ public class DynamicPropertyPanel : ItemsControl
         {
             var numericUpDown = new DoubleUpDown
             {
-                Minimum = 0
+                Minimum = 0,
+                ShowButtonSpinner = false
             };
             numericUpDown.SetBinding(DoubleUpDown.ValueProperty, CreateNumericBinding(prop, 0.0));
             panel.Children.Add(numericUpDown);
