@@ -158,9 +158,7 @@ public class WorkflowViewModel : BindableBase
         try
         {
             SelectedConfig = StepConfigFactory.CreateConfig(_selectedStep);
-            _selectedConfig!.PropertyChanged += OnConfigPropertyChanged;
-
-            _selectedConfig.GetStepOptionsCallback = propertyName =>
+            _selectedConfig!.GetStepOptionsCallback = propertyName =>
             {
                 if (propertyName == "SourceStepId")
                 {
@@ -168,6 +166,10 @@ public class WorkflowViewModel : BindableBase
                 }
                 return new List<string>();
             };
+            _selectedConfig.PropertyChanged += OnConfigPropertyChanged;
+
+            // Refresh the property editors to pick up dynamic options
+            RaisePropertyChanged(nameof(SelectedConfig));
         }
         catch
         {
