@@ -48,6 +48,7 @@ public class WorkflowStep : INotifyPropertyChanged
         set { _parameters = value; OnPropertyChanged(); }
     }
 
+    [JsonIgnore]
     public StepConfigBase? Config
     {
         get => _config;
