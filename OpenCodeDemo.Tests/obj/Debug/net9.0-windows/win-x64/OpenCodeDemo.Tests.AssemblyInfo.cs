@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OpenCodeDemo.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+184c21e886bf9ac0316de53d1b2943775f102af2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ec2c0d0945963f26b2fc4e16d685b9472f6cde69")]
 [assembly: System.Reflection.AssemblyProductAttribute("OpenCodeDemo.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OpenCodeDemo.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

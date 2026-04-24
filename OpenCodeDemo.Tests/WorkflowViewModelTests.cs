@@ -149,8 +149,9 @@ public class WorkflowViewModelTests
         viewModel.AddStepCommand.Execute(definition);
 
         var step = viewModel.Steps.First();
-        step.Parameters.Should().HaveCount(1);
-        step.Parameters[0].Name.Should().Be("Delay");
+        step.Parameters.Should().HaveCount(2);
+        step.Parameters.Select(p => p.Name).Should().Contain("Delay");
+        step.Parameters.Select(p => p.Name).Should().Contain("ContinueOnError");
     }
 
     [Fact]
@@ -162,8 +163,9 @@ public class WorkflowViewModelTests
         viewModel.AddStepCommand.Execute(definition);
 
         var step = viewModel.Steps.First();
-        step.Parameters.Should().HaveCount(1);
-        step.Parameters[0].Name.Should().Be("FilePath");
+        step.Parameters.Should().HaveCount(2);
+        step.Parameters.Select(p => p.Name).Should().Contain("FilePath");
+        step.Parameters.Select(p => p.Name).Should().Contain("ContinueOnError");
     }
 
     [Fact]
@@ -175,9 +177,10 @@ public class WorkflowViewModelTests
         viewModel.AddStepCommand.Execute(definition);
 
         var step = viewModel.Steps.First();
-        step.Parameters.Should().HaveCount(2);
+        step.Parameters.Should().HaveCount(3);
         step.Parameters.Select(p => p.Name).Should().Contain("FilePath");
         step.Parameters.Select(p => p.Name).Should().Contain("Content");
+        step.Parameters.Select(p => p.Name).Should().Contain("ContinueOnError");
     }
 
     [Fact]

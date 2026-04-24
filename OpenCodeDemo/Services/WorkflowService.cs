@@ -121,7 +121,17 @@ public class WorkflowService : IWorkflowService
 
                 if (!result)
                 {
-                    progressCallback?.Invoke($"Step {i + 1} failed, continuing...", StepLogLevel.WARNING);
+                    var config = steps[i].Config;
+                    var continueOnError = config?.ContinueOnError ?? true;
+                    if (continueOnError)
+                    {
+                        progressCallback?.Invoke($"Step {i + 1} failed, continuing...", StepLogLevel.WARNING);
+                    }
+                    else
+                    {
+                        progressCallback?.Invoke($"Step {i + 1} failed, stopping workflow...", StepLogLevel.ERROR);
+                        break;
+                    }
                 }
             }
         }

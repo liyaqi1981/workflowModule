@@ -5,6 +5,8 @@ namespace OpenCodeDemo.Steps.Models;
 
 public abstract class StepConfigBase : INotifyPropertyChanged
 {
+    private bool _continueOnError = true;
+
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
@@ -12,6 +14,13 @@ public abstract class StepConfigBase : INotifyPropertyChanged
     }
 
     public abstract string StepType { get; }
+
+    [DisplayName("出错后继续")]
+    public bool ContinueOnError
+    {
+        get => _continueOnError;
+        set { if (_continueOnError != value) { _continueOnError = value; OnPropertyChanged(); } }
+    }
 }
 
 public class DelayStepConfig : StepConfigBase
