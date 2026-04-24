@@ -13,13 +13,38 @@ public static class StepConfigFactory
             throw new NotSupportedException($"Step type {step.StepType} is not supported");
 
         var config = (StepConfigBase)Activator.CreateInstance(configType)!;
-        UpdateConfigFromStep(config, step);
+
+        if (step.Config != null)
+        {
+            CopyProperties(step.Config, config);
+        }
+        else
+        {
+            UpdateConfigFromStep(config, step);
+        }
+
         return config;
     }
 
     public static void UpdateStep(StepConfigBase config, WorkflowStep step)
     {
         UpdateStepFromConfig(config, step);
+    }
+
+    private static void CopyProperties(object source, object target)
+    {
+        foreach (var prop in source.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (prop.CanRead)
+            {
+                var value = prop.GetValue(source);
+                var targetProp = target.GetType().GetProperty(prop.Name);
+                if (targetProp != null && targetProp.CanWrite)
+                {
+                    targetProp.SetValue(target, value);
+                }
+            }
+        }
     }
 
     private static Type? GetConfigType(string stepType)
@@ -44,15 +69,34 @@ public static class StepConfigFactory
 
     private static void UpdateStepFromConfig(StepConfigBase config, WorkflowStep step)
     {
-        foreach (var param in step.Parameters)
+        var configProps = config.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).ToList();
+        var existingParams = step.Parameters.ToDictionary(p => p.Name, p => p);
+
+        foreach (var prop in configProps)
         {
-            var prop = config.GetType().GetProperty(param.Name);
-            if (prop != null && prop.CanRead)
+            if (prop.Name == "StepType" || !prop.CanRead) continue;
+
+            var value = prop.GetValue(config);
+            if (existingParams.TryGetValue(prop.Name, out var param))
             {
-                var value = prop.GetValue(config);
                 param.Value = value?.ToString() ?? string.Empty;
             }
+            else
+            {
+                step.Parameters.Add(new StepParameter
+                {
+                    Name = prop.Name,
+                    Value = value?.ToString() ?? string.Empty,
+                    Options = GetStepOptions(prop)
+                });
+            }
         }
+    }
+
+    private static List<string>? GetStepOptions(PropertyInfo prop)
+    {
+        var attr = prop.GetCustomAttribute<StepOptionsAttribute>();
+        return attr?.Options;
     }
 
     private static object? ConvertValue(string? value, Type targetType)

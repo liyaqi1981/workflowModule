@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace OpenCodeDemo.Steps.Models;
 
@@ -13,6 +14,7 @@ public class WorkflowStep : INotifyPropertyChanged
     private StepConfigBase? _config;
     private int _stepIndex = -1;
 
+    [JsonIgnore]
     public string Id
     {
         get => _id;
@@ -25,6 +27,7 @@ public class WorkflowStep : INotifyPropertyChanged
         set { _name = value; OnPropertyChanged(); OnPropertyChanged(nameof(DisplayName)); }
     }
 
+    [JsonIgnore]
     public string DisplayName => StepIndex >= 0 ? $"{StepIndex + 1}. {Name}" : Name;
 
     public string Description
@@ -51,6 +54,7 @@ public class WorkflowStep : INotifyPropertyChanged
         set { _config = value; OnPropertyChanged(); }
     }
 
+    [JsonIgnore]
     public int StepIndex
     {
         get => _stepIndex;

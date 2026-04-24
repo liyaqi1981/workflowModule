@@ -48,7 +48,16 @@
             </StackPanel>
 
             <GroupBox Grid.Column="1" Header="步骤列表">
-                <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="DisplayName" Margin="5"/>
+                <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="DisplayName" Margin="5"
+                         AllowDrop="True" PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
+                         PreviewMouseMove="ListBox_PreviewMouseMove" Drop="ListBox_Drop">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="5"/>
+                            <Setter Property="AllowDrop" Value="True"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
             </GroupBox>
         </Grid>
 

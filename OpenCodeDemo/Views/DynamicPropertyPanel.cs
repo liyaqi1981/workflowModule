@@ -181,24 +181,36 @@ public class DynamicPropertyPanel : ItemsControl
     {
         if (Config is not StepConfigBase) return;
 
+        string? targetPropName = null;
+        var type = Config.GetType();
+        foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var browseAttr = prop.GetCustomAttribute<BrowsePathAttribute>();
+            if (browseAttr != null && browseAttr.PathType == browseType)
+            {
+                targetPropName = prop.Name;
+                break;
+            }
+        }
+
         switch (browseType)
         {
             case BrowsePathType.OpenFile:
-                ShowOpenFileDialog(null);
+                ShowOpenFileDialog(null, targetPropName);
                 break;
             case BrowsePathType.ImageFile:
-                ShowOpenFileDialog("图像文件 (*.tif;*.tiff;*.cvraw)|*.tif;*.tiff;*.cvraw|所有文件 (*.*)|*.*");
+                ShowOpenFileDialog("图像文件 (*.tif;*.tiff;*.cvraw)|*.tif;*.tiff;*.cvraw|所有文件 (*.*)|*.*", targetPropName);
                 break;
             case BrowsePathType.SaveFile:
-                ShowSaveFileDialog(null);
+                ShowSaveFileDialog(null, targetPropName);
                 break;
             case BrowsePathType.PositionFile:
-                ShowSaveFileDialog("数据文件 (*.dat;*.csv)|*.dat;*.csv|所有文件 (*.*)|*.*");
+                ShowSaveFileDialog("数据文件 (*.dat;*.csv)|*.dat;*.csv|所有文件 (*.*)|*.*", targetPropName);
                 break;
         }
     }
 
-    private void ShowOpenFileDialog(string? filter)
+    private void ShowOpenFileDialog(string? filter, string? targetPropName)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
@@ -207,11 +219,11 @@ public class DynamicPropertyPanel : ItemsControl
         };
         if (dialog.ShowDialog() == true)
         {
-            SetPropertyValue(dialog.FileName);
+            SetPropertyValue(dialog.FileName, targetPropName);
         }
     }
 
-    private void ShowSaveFileDialog(string? filter)
+    private void ShowSaveFileDialog(string? filter, string? targetPropName)
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
@@ -220,23 +232,30 @@ public class DynamicPropertyPanel : ItemsControl
         };
         if (dialog.ShowDialog() == true)
         {
-            SetPropertyValue(dialog.FileName);
+            SetPropertyValue(dialog.FileName, targetPropName);
         }
     }
 
-    private void SetPropertyValue(string value)
+    private void SetPropertyValue(string value, string? targetPropName = null)
     {
         if (Config == null) return;
 
         var type = Config.GetType();
         var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.Name != "StepType" && p.CanRead && p.CanWrite);
+            .Where(p => p.Name != "StepType" && p.CanRead && p.CanWrite && p.PropertyType == typeof(string))
+            .ToList();
 
-        var stringProps = properties.Where(p => p.PropertyType == typeof(string)).ToList();
-        var stringProp = stringProps.FirstOrDefault(p => p.Name.ToLower().Contains("path") || p.Name.ToLower().Contains("file"));
-        stringProp ??= stringProps.FirstOrDefault();
-
-        stringProp?.SetValue(Config, value);
+        if (!string.IsNullOrEmpty(targetPropName))
+        {
+            var prop = properties.FirstOrDefault(p => p.Name == targetPropName);
+            prop?.SetValue(Config, value);
+        }
+        else
+        {
+            var stringProp = properties.FirstOrDefault(p => p.Name.ToLower().Contains("path") || p.Name.ToLower().Contains("file"));
+            stringProp ??= properties.FirstOrDefault();
+            stringProp?.SetValue(Config, value);
+        }
     }
 
     private string GetDisplayName(PropertyInfo prop)

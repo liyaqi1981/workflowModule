@@ -13,6 +13,7 @@ public class WorkflowSequenceStepConfig : StepConfigBase
     private string _cameraId = "cam0";
     private int _exposureTime = 1000;
     private string _algorithmName = "BlobDetect";
+    private string _sourceStepId = string.Empty;
 
     public override string StepType => "WorkflowSequence";
 
@@ -87,6 +88,13 @@ public class WorkflowSequenceStepConfig : StepConfigBase
     {
         get => _algorithmName;
         set { if (_algorithmName != value) { _algorithmName = value; OnPropertyChanged(); } }
+    }
+
+    [DisplayName("源步骤ID")]
+    public string SourceStepId
+    {
+        get => _sourceStepId;
+        set { if (_sourceStepId != value) { _sourceStepId = value; OnPropertyChanged(); } }
     }
 
     public bool IsCameraCapture() => DataSourceType == "CameraCapture";

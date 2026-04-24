@@ -249,6 +249,7 @@ public class WorkflowViewModel : BindableBase
         {
             Steps.Move(index, index - 1);
             UpdateStepIndices();
+            SelectedStep = Steps[index - 1];
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"步骤向上移动: {SelectedStep.Name}");
@@ -265,6 +266,7 @@ public class WorkflowViewModel : BindableBase
         {
             Steps.Move(index, index + 1);
             UpdateStepIndices();
+            SelectedStep = Steps[index + 1];
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"步骤向下移动: {SelectedStep.Name}");
