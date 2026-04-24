@@ -43,7 +43,7 @@ public class DynamicPropertyPanel : ItemsControl
 
         var type = Config.GetType();
         var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.Name != "StepType" && p.CanRead && p.CanWrite);
+            .Where(p => p.Name != "StepType" && p.Name != "GetStepOptionsCallback" && p.CanRead && p.CanWrite);
 
         foreach (var prop in properties)
         {
