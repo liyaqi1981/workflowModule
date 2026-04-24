@@ -162,7 +162,21 @@ public class WorkflowViewModel : BindableBase
             {
                 if (propertyName == "SourceStepId")
                 {
-                    return ImageDataStore.Instance.GetStepIds();
+                    // 返回当前步骤之前的所有获取数据步骤的显示名称
+                    var previousGetDataSteps = new List<string>();
+                    if (_selectedStep != null)
+                    {
+                        var currentIndex = Steps.IndexOf(_selectedStep);
+                        for (int i = 0; i < currentIndex; i++)
+                        {
+                            var step = Steps[i];
+                            if (step.StepType == "GetData" || step.StepType == "WorkflowSequence")
+                            {
+                                previousGetDataSteps.Add(step.DisplayName);
+                            }
+                        }
+                    }
+                    return previousGetDataSteps;
                 }
                 return new List<string>();
             };
