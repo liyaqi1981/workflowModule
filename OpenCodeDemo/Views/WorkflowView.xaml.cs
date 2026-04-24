@@ -64,6 +64,7 @@ public partial class WorkflowView : UserControl
             if (listBox.DataContext is WorkflowViewModel vm)
             {
                 vm.Steps.Move(dragIndex, targetIndex);
+                vm.UpdateStepIndices();
                 vm.SelectedStep = vm.Steps[targetIndex];
             }
         }

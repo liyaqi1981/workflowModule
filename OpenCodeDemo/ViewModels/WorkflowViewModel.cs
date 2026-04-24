@@ -300,7 +300,7 @@ public class WorkflowViewModel : BindableBase
 
     private bool CanMoveDown() => SelectedStep != null && Steps.IndexOf(SelectedStep) < Steps.Count - 1;
 
-    private void UpdateStepIndices()
+    internal void UpdateStepIndices()
     {
         for (int i = 0; i < Steps.Count; i++)
         {
