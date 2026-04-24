@@ -1,11 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "axEik9jSqi8=",
+  "dgSpecHash": "EdoOTWAunN0=",
   "success": true,
   "projectFilePath": "D:\\repos\\opencodeTest\\OpenCodeDemo.Tests\\OpenCodeDemo.Tests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\26561\\.nuget\\packages\\castle.core\\5.1.1\\castle.core.5.1.1.nupkg.sha512",
     "C:\\Users\\26561\\.nuget\\packages\\coverlet.collector\\6.0.2\\coverlet.collector.6.0.2.nupkg.sha512",
+    "C:\\Users\\26561\\.nuget\\packages\\extended.wpf.toolkit\\4.6.1\\extended.wpf.toolkit.4.6.1.nupkg.sha512",
     "C:\\Users\\26561\\.nuget\\packages\\fluentassertions\\7.0.0\\fluentassertions.7.0.0.nupkg.sha512",
     "C:\\Users\\26561\\.nuget\\packages\\microsoft.codecoverage\\17.12.0\\microsoft.codecoverage.17.12.0.nupkg.sha512",
     "C:\\Users\\26561\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\8.0.1\\microsoft.extensions.dependencyinjection.abstractions.8.0.1.nupkg.sha512",
