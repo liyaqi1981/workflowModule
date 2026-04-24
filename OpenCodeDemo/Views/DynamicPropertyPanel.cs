@@ -67,10 +67,15 @@ public class DynamicPropertyPanel : ItemsControl
 
         if (prop.PropertyType == typeof(string))
         {
-            if (stepOptionsAttr != null && stepOptionsAttr.Options.Count > 0)
+            var configBase = Config as StepConfigBase;
+            var staticOptions = stepOptionsAttr?.Options ?? new List<string>();
+            var dynamicOptions = configBase?.GetStepOptionsCallback?.Invoke(prop.Name) ?? new List<string>();
+            var allOptions = staticOptions.Count > 0 ? staticOptions : (dynamicOptions.Count > 0 ? dynamicOptions : null);
+
+            if (allOptions != null && allOptions.Count > 0)
             {
                 var comboBox = new System.Windows.Controls.ComboBox { MinHeight = 24 };
-                foreach (var option in stepOptionsAttr.Options)
+                foreach (var option in allOptions)
                 {
                     comboBox.Items.Add(option);
                 }

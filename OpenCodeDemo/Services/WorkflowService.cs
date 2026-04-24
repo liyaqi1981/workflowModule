@@ -24,7 +24,7 @@ public class WorkflowService : IWorkflowService
         {
             var stepType = configType.Name.Replace("StepConfig", "");
             var props = configType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.Name != "StepType");
+                .Where(p => p.Name != "StepType" && p.Name != "GetStepOptionsCallback");
 
             var parameterOptions = new Dictionary<string, List<string>>();
             foreach (var prop in props)

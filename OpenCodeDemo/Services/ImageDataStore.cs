@@ -4,6 +4,7 @@ public interface IImageDataStore
 {
     void Store(string stepId, ImageData? imageData);
     ImageData? Get(string stepId);
+    List<string> GetStepIds();
     void Clear();
 }
 
@@ -29,6 +30,11 @@ public class ImageDataStore : IImageDataStore
     public ImageData? Get(string stepId)
     {
         return _store.TryGetValue(stepId, out var data) ? data : null;
+    }
+
+    public List<string> GetStepIds()
+    {
+        return _store.Keys.ToList();
     }
 
     public void Clear()

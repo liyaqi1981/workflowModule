@@ -21,6 +21,8 @@ public abstract class StepConfigBase : INotifyPropertyChanged
         get => _continueOnError;
         set { if (_continueOnError != value) { _continueOnError = value; OnPropertyChanged(); } }
     }
+
+    public Func<string, List<string>>? GetStepOptionsCallback { get; set; }
 }
 
 public class DelayStepConfig : StepConfigBase

@@ -159,6 +159,15 @@ public class WorkflowViewModel : BindableBase
         {
             SelectedConfig = StepConfigFactory.CreateConfig(_selectedStep);
             _selectedConfig!.PropertyChanged += OnConfigPropertyChanged;
+
+            _selectedConfig.GetStepOptionsCallback = propertyName =>
+            {
+                if (propertyName == "SourceStepId")
+                {
+                    return ImageDataStore.Instance.GetStepIds();
+                }
+                return new List<string>();
+            };
         }
         catch
         {
