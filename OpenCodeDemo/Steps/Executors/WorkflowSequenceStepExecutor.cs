@@ -64,6 +64,8 @@ public class WorkflowSequenceStepExecutor : IStepExecutor
                 return false;
             }
             GetDataStepExecutor.LastImageData = imageData;
+            var stepKey = $"{step.StepIndex + 1}. {step.Name}";
+            ImageDataStore.Instance.Store(stepKey, imageData);
 
             var algorithm = _registry.GetAlgorithmService(config.AlgorithmName);
             Dictionary<string, object> result;

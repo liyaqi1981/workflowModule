@@ -50,8 +50,9 @@ public class GetDataStepExecutor : IStepExecutor
 
             if (imageData != null)
             {
-                ImageDataStore.Instance.Store(step.Id, imageData);
-                progressCallback?.Invoke($"[GetData] Got image {imageData.Width}x{imageData.Height}, channels={imageData.Channels}", StepLogLevel.INFO);
+                var stepKey = $"{step.StepIndex + 1}. {step.Name}";
+                ImageDataStore.Instance.Store(stepKey, imageData);
+                progressCallback?.Invoke($"[GetData] Got image {imageData.Width}x{imageData.Height}, channels={imageData.Channels}, stored as: {stepKey}", StepLogLevel.INFO);
                 return true;
             }
 
