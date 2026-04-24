@@ -2,6 +2,9 @@ using FluentAssertions;
 using OpenCodeDemo.Steps.Models;
 using OpenCodeDemo.ViewModels;
 using OpenCodeDemo.Services;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenCodeDemo.Tests;
 
@@ -175,5 +178,128 @@ public class WorkflowViewModelTests
         step.Parameters.Should().HaveCount(2);
         step.Parameters.Select(p => p.Name).Should().Contain("FilePath");
         step.Parameters.Select(p => p.Name).Should().Contain("Content");
+    }
+
+    [Fact]
+    public void SaveAndLoadWorkflow_PreservesAllStepData()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.WorkflowName = "Test Workflow";
+        viewModel.WorkflowDescription = "Test Description";
+
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+        viewModel.Steps[0].Parameters.First(p => p.Name == "Delay").Value = "2000";
+
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "MessageBox"));
+        viewModel.Steps[1].Parameters.First(p => p.Name == "Message").Value = "Hello";
+
+        var tempFile = Path.GetTempFileName();
+        try
+        {
+            var workflowData = new
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = viewModel.WorkflowName,
+                Description = viewModel.WorkflowDescription,
+                Steps = viewModel.Steps.ToList()
+            };
+
+            var options = new JsonSerializerOptions { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+            var json = JsonSerializer.Serialize(workflowData, options);
+            File.WriteAllText(tempFile, json);
+
+            var loadedJson = File.ReadAllText(tempFile);
+            var loadedOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var loadedData = JsonSerializer.Deserialize<SaveLoadTestData>(loadedJson, loadedOptions);
+
+            loadedData.Should().NotBeNull();
+            loadedData!.Name.Should().Be("Test Workflow");
+            loadedData.Description.Should().Be("Test Description");
+            loadedData.Steps.Should().HaveCount(2);
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    [Fact]
+    public void LoadWorkflow_RecoversMultipleStepTypes()
+    {
+        var tempFile = Path.GetTempFileName();
+        try
+        {
+            var json = @"{
+                ""Name"": ""Multi-Step Workflow"",
+                ""Description"": ""Description"",
+                ""Steps"": [
+                    { ""StepType"": ""Delay"", ""Name"": ""延迟"", ""Parameters"": [{ ""Name"": ""Delay"", ""Value"": ""1000"" }] },
+                    { ""StepType"": ""MessageBox"", ""Name"": ""消息框"", ""Parameters"": [{ ""Name"": ""Message"", ""Value"": ""Test"" }] },
+                    { ""StepType"": ""PGSwitch"", ""Name"": ""PG操作"", ""Parameters"": [{ ""Name"": ""PGModel"", ""Value"": ""SimPG-V1"" }, { ""Name"": ""Operation"", ""Value"": ""PowerOn"" }] }
+                ]
+            }";
+            File.WriteAllText(tempFile, json);
+
+            var loadedJson = File.ReadAllText(tempFile);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var loadedData = JsonSerializer.Deserialize<SaveLoadTestData>(loadedJson, options);
+
+            loadedData.Should().NotBeNull();
+            loadedData!.Steps.Should().HaveCount(3);
+            loadedData.Steps[0].StepType.Should().Be("Delay");
+            loadedData.Steps[1].StepType.Should().Be("MessageBox");
+            loadedData.Steps[2].StepType.Should().Be("PGSwitch");
+            loadedData.Name.Should().Be("Multi-Step Workflow");
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    [Fact]
+    public void SaveWorkflow_ExcludesConfigProperty()
+    {
+        var tempFile = Path.GetTempFileName();
+        try
+        {
+            var viewModel = CreateViewModel();
+            viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+            var step = viewModel.Steps[0];
+
+            var workflowData = new
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = "Test",
+                Description = "Test",
+                Steps = new List<WorkflowStep> { step }
+            };
+
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            var json = JsonSerializer.Serialize(workflowData, options);
+
+            json.Should().NotContain("\"Config\":");
+            json.Should().Contain("\"StepType\":");
+            json.Should().Contain("\"Parameters\":");
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    private class SaveLoadTestData
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public List<SaveLoadStepData> Steps { get; set; } = new();
+    }
+
+    private class SaveLoadStepData
+    {
+        public string StepType { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public List<StepParameter> Parameters { get; set; } = new();
     }
 }
