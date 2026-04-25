@@ -1,5 +1,6 @@
 namespace OpenCodeDemo.Views;
 
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -14,6 +15,21 @@ public partial class WorkflowView : UserControl
     public WorkflowView()
     {
         InitializeComponent();
+        Loaded += WorkflowView_Loaded;
+    }
+
+    private void WorkflowView_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is WorkflowViewModel vm && vm.LogService?.LogEntries is INotifyCollectionChanged collection)
+        {
+            collection.CollectionChanged += (s, args) =>
+            {
+                if (LogListBox.Items.Count > 0)
+                {
+                    LogListBox.ScrollIntoView(LogListBox.Items[LogListBox.Items.Count - 1]);
+                }
+            };
+        }
     }
 
     private void LogTextBox_TextChanged(object sender, TextChangedEventArgs e)

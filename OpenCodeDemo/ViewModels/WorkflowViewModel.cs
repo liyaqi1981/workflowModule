@@ -93,6 +93,7 @@ public class WorkflowViewModel : BindableBase
             if (SetProperty(ref _steps, value))
             {
                 ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+                ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
             }
         }
     }
@@ -308,6 +309,7 @@ public class WorkflowViewModel : BindableBase
         UpdateStepIndices();
         SelectedStep = step;
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+        ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
         _logService.AppendLog($"添加步骤: {definition.Name}");
     }
@@ -322,6 +324,7 @@ public class WorkflowViewModel : BindableBase
             SelectedStep = Steps.LastOrDefault();
             ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+            ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"删除步骤: {stepName}");
         }
@@ -505,6 +508,7 @@ public class WorkflowViewModel : BindableBase
                 UpdateStepIndices();
                 SelectedStep = Steps.FirstOrDefault();
                 ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+                ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
                 _logService.AppendLog($"已从数据库加载流程: {workflow.Name}");
             }
         }

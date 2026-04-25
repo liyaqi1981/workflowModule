@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace OpenCodeDemo.Services;
@@ -13,6 +14,7 @@ public enum StepLogLevel
 public interface ILogService : INotifyPropertyChanged
 {
     string LogMessages { get; }
+    ObservableCollection<LogEntry> LogEntries { get; }
     void AppendLog(string message, StepLogLevel level = StepLogLevel.INFO);
     void ClearLog();
     void SaveLog();
