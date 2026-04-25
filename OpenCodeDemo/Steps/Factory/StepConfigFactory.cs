@@ -59,7 +59,7 @@ public static class StepConfigFactory
         foreach (var param in step.Parameters)
         {
             var prop = config.GetType().GetProperty(param.Name);
-            if (prop != null && prop.CanWrite)
+            if (prop != null && prop.CanWrite && prop.Name != "GetStepOptionsCallback")
             {
                 var value = ConvertValue(param.Value, prop.PropertyType);
                 prop.SetValue(config, value);
@@ -74,7 +74,7 @@ public static class StepConfigFactory
 
         foreach (var prop in configProps)
         {
-            if (prop.Name == "StepType" || !prop.CanRead) continue;
+            if (prop.Name == "StepType" || prop.Name == "GetStepOptionsCallback" || !prop.CanRead) continue;
 
             var value = prop.GetValue(config);
             if (existingParams.TryGetValue(prop.Name, out var param))
