@@ -476,6 +476,24 @@ public class WorkflowViewModel : BindableBase
             return;
         }
 
+        var existingWorkflow = _workflowRepository.GetAllWorkflowNames().Contains(WorkflowName);
+        var isOverwriting = existingWorkflow && WorkflowName != SelectedSavedWorkflowName;
+
+        if (isOverwriting)
+        {
+            var result = System.Windows.MessageBox.Show(
+                $"流程 \"{WorkflowName}\" 已存在，是否覆盖？",
+                "确认覆盖",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question);
+
+            if (result != System.Windows.MessageBoxResult.Yes)
+            {
+                _logService.AppendLog("保存已取消");
+                return;
+            }
+        }
+
         var workflow = new Workflow
         {
             Id = Guid.NewGuid().ToString(),
@@ -488,6 +506,7 @@ public class WorkflowViewModel : BindableBase
         {
             _workflowRepository.SaveWorkflow(workflow);
             RefreshSavedWorkflowNames();
+            SelectedSavedWorkflowName = WorkflowName;
             _logService.AppendLog($"流程已保存到数据库: {WorkflowName}");
         }
         catch (Exception ex)
