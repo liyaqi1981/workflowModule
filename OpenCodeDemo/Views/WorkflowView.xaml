@@ -39,7 +39,9 @@
                 <Button Content="添加步骤" Command="{Binding AddStepCommand}" CommandParameter="{Binding SelectedItem, ElementName=StepTypeComboBox}" Width="80" Margin="0,0,10,0"/>
                 <Button Content="删除步骤" Command="{Binding RemoveStepCommand}" Width="80" Margin="0,0,20,0"/>
                 <Button Content="保存流程" Command="{Binding SaveWorkflowCommand}" Width="80" Margin="0,0,10,0"/>
-                <Button Content="加载流程" Command="{Binding LoadWorkflowCommand}" Width="80" Margin="0,0,20,0"/>
+                <Button Content="删除流程" Command="{Binding DeleteWorkflowCommand}" Width="80" Margin="0,0,10,0"/>
+                <Button Content="导出流程" Command="{Binding ExportWorkflowCommand}" Width="80" Margin="0,0,10,0"/>
+                <Button Content="导入流程" Command="{Binding ImportWorkflowCommand}" Width="80" Margin="0,0,20,0"/>
                 <Button Content="执行流程" Command="{Binding ExecuteWorkflowCommand}" Width="80" IsEnabled="{Binding IsExecuting, Converter={StaticResource InverseBoolConverter}}"/>
             </StackPanel>
         </StackPanel>

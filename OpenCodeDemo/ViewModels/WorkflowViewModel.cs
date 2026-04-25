@@ -44,12 +44,31 @@ public class WorkflowViewModel : BindableBase
         MoveUpCommand = new DelegateCommand(MoveUp, CanMoveUp);
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
         SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
-        LoadWorkflowCommand = new DelegateCommand(LoadWorkflowFromDb);
+        DeleteWorkflowCommand = new DelegateCommand(DeleteWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
+        ExportWorkflowCommand = new DelegateCommand(ExportWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
+        ImportWorkflowCommand = new DelegateCommand(ImportWorkflow);
         ClearLogCommand = new DelegateCommand(ClearLog);
         SaveLogCommand = new DelegateCommand(SaveLog);
 
         LoadAvailableSteps();
         RefreshSavedWorkflowNames();
+    }
+
+    public string SelectedSavedWorkflowName
+    {
+        get => _selectedSavedWorkflowName;
+        set
+        {
+            if (SetProperty(ref _selectedSavedWorkflowName, value))
+            {
+                ((DelegateCommand)DeleteWorkflowCommand).RaiseCanExecuteChanged();
+                ((DelegateCommand)ExportWorkflowCommand).RaiseCanExecuteChanged();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    LoadWorkflowFromDb();
+                }
+            }
+        }
     }
 
     private void RefreshSavedWorkflowNames()
@@ -84,12 +103,6 @@ public class WorkflowViewModel : BindableBase
     {
         get => _savedWorkflowNames;
         private set => SetProperty(ref _savedWorkflowNames, value);
-    }
-
-    public string SelectedSavedWorkflowName
-    {
-        get => _selectedSavedWorkflowName;
-        set => SetProperty(ref _selectedSavedWorkflowName, value);
     }
 
     public WorkflowStep? SelectedStep
@@ -148,7 +161,9 @@ public class WorkflowViewModel : BindableBase
     public ICommand MoveUpCommand { get; }
     public ICommand MoveDownCommand { get; }
     public ICommand SaveWorkflowCommand { get; }
-    public ICommand LoadWorkflowCommand { get; }
+    public ICommand DeleteWorkflowCommand { get; }
+    public ICommand ExportWorkflowCommand { get; }
+    public ICommand ImportWorkflowCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand SaveLogCommand { get; }
 
@@ -390,7 +405,6 @@ public class WorkflowViewModel : BindableBase
     {
         if (string.IsNullOrWhiteSpace(SelectedSavedWorkflowName))
         {
-            _logService.AppendLog("请先从列表选择要加载的流程", StepLogLevel.WARNING);
             return;
         }
 
@@ -415,6 +429,120 @@ public class WorkflowViewModel : BindableBase
         catch (Exception ex)
         {
             _logService.AppendLog($"加载失败: {ex.Message}", StepLogLevel.ERROR);
+        }
+    }
+
+    private void DeleteWorkflow()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedSavedWorkflowName))
+        {
+            return;
+        }
+
+        try
+        {
+            var name = SelectedSavedWorkflowName;
+            _workflowRepository.DeleteWorkflow(name);
+            RefreshSavedWorkflowNames();
+            SelectedSavedWorkflowName = string.Empty;
+            _logService.AppendLog($"已删除流程: {name}");
+        }
+        catch (Exception ex)
+        {
+            _logService.AppendLog($"删除失败: {ex.Message}", StepLogLevel.ERROR);
+        }
+    }
+
+    private void ExportWorkflow()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedSavedWorkflowName))
+        {
+            return;
+        }
+
+        try
+        {
+            var workflow = _workflowRepository.LoadWorkflow(SelectedSavedWorkflowName);
+            if (workflow == null)
+            {
+                _logService.AppendLog("导出失败: 无法加载流程", StepLogLevel.ERROR);
+                return;
+            }
+
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "导出流程",
+                Filter = "流程文件 (*.json)|*.json",
+                DefaultExt = ".json",
+                FileName = workflow.Name
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                var workflowData = new WorkflowData
+                {
+                    Id = workflow.Id,
+                    Name = workflow.Name,
+                    Description = workflow.Description,
+                    Steps = workflow.Steps
+                };
+
+                var options = new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                };
+
+                var json = JsonSerializer.Serialize(workflowData, options);
+                System.IO.File.WriteAllText(dialog.FileName, json);
+                _logService.AppendLog($"流程已导出到: {dialog.FileName}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logService.AppendLog($"导出失败: {ex.Message}", StepLogLevel.ERROR);
+        }
+    }
+
+    private void ImportWorkflow()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "导入流程",
+            Filter = "流程文件 (*.json)|*.json"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            try
+            {
+                var json = System.IO.File.ReadAllText(dialog.FileName);
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                };
+
+                var workflowData = JsonSerializer.Deserialize<WorkflowData>(json, options);
+                if (workflowData?.Steps != null)
+                {
+                    var workflow = new Workflow
+                    {
+                        Id = string.IsNullOrEmpty(workflowData.Id) ? Guid.NewGuid().ToString() : workflowData.Id,
+                        Name = string.IsNullOrEmpty(workflowData.Name) ? System.IO.Path.GetFileNameWithoutExtension(dialog.FileName) : workflowData.Name,
+                        Description = workflowData.Description ?? "",
+                        Steps = workflowData.Steps
+                    };
+
+                    _workflowRepository.SaveWorkflow(workflow);
+                    RefreshSavedWorkflowNames();
+                    SelectedSavedWorkflowName = workflow.Name;
+                    _logService.AppendLog($"流程已导入: {workflow.Name}");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logService.AppendLog($"导入失败: {ex.Message}", StepLogLevel.ERROR);
+            }
         }
     }
 
