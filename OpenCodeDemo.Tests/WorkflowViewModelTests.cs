@@ -155,6 +155,19 @@ public class WorkflowViewModelTests
     }
 
     [Fact]
+    public void AddStep_DelayStep_HasDefaultDelayValueOf1000()
+    {
+        var viewModel = CreateViewModel();
+        var definition = viewModel.AvailableSteps.First(d => d.Type == "Delay");
+
+        viewModel.AddStepCommand.Execute(definition);
+
+        var step = viewModel.Steps.First();
+        var delayParam = step.Parameters.First(p => p.Name == "Delay");
+        delayParam.Value.Should().Be("1000");
+    }
+
+    [Fact]
     public void AddStep_CreatesCorrectParameters_ForReadFileStep()
     {
         var viewModel = CreateViewModel();

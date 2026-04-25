@@ -26,48 +26,21 @@ public static class StepConfigFactory
         return config;
     }
 
+    public static StepConfigBase CreateDefaultConfig(string stepType)
+    {
+        var configType = GetConfigType(stepType);
+        if (configType == null)
+            throw new NotSupportedException($"Step type {stepType} is not supported");
+
+        return (StepConfigBase)Activator.CreateInstance(configType)!;
+    }
+
     public static void UpdateStep(StepConfigBase config, WorkflowStep step)
     {
         UpdateStepFromConfig(config, step);
     }
 
-    private static void CopyProperties(object source, object target)
-    {
-        foreach (var prop in source.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
-        {
-            if (prop.CanRead)
-            {
-                var value = prop.GetValue(source);
-                var targetProp = target.GetType().GetProperty(prop.Name);
-                if (targetProp != null && targetProp.CanWrite)
-                {
-                    targetProp.SetValue(target, value);
-                }
-            }
-        }
-    }
-
-    private static Type? GetConfigType(string stepType)
-    {
-        var assembly = typeof(StepConfigBase).Assembly;
-        var typeName = $"{typeof(StepConfigBase).Namespace}.{stepType}StepConfig";
-        return assembly.GetType(typeName);
-    }
-
-    private static void UpdateConfigFromStep(StepConfigBase config, WorkflowStep step)
-    {
-        foreach (var param in step.Parameters)
-        {
-            var prop = config.GetType().GetProperty(param.Name);
-            if (prop != null && prop.CanWrite && prop.Name != "GetStepOptionsCallback")
-            {
-                var value = ConvertValue(param.Value, prop.PropertyType);
-                prop.SetValue(config, value);
-            }
-        }
-    }
-
-    private static void UpdateStepFromConfig(StepConfigBase config, WorkflowStep step)
+    public static void UpdateStepFromConfig(StepConfigBase config, WorkflowStep step)
     {
         var configProps = config.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).ToList();
         var existingParams = step.Parameters.ToDictionary(p => p.Name, p => p);
@@ -89,6 +62,42 @@ public static class StepConfigFactory
                     Value = value?.ToString() ?? string.Empty,
                     Options = GetStepOptions(prop)
                 });
+            }
+        }
+    }
+
+    private static Type? GetConfigType(string stepType)
+    {
+        var assembly = typeof(StepConfigBase).Assembly;
+        var typeName = $"{typeof(StepConfigBase).Namespace}.{stepType}StepConfig";
+        return assembly.GetType(typeName);
+    }
+
+    private static void CopyProperties(object source, object target)
+    {
+        foreach (var prop in source.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (prop.CanRead)
+            {
+                var value = prop.GetValue(source);
+                var targetProp = target.GetType().GetProperty(prop.Name);
+                if (targetProp != null && targetProp.CanWrite)
+                {
+                    targetProp.SetValue(target, value);
+                }
+            }
+        }
+    }
+
+    private static void UpdateConfigFromStep(StepConfigBase config, WorkflowStep step)
+    {
+        foreach (var param in step.Parameters)
+        {
+            var prop = config.GetType().GetProperty(param.Name);
+            if (prop != null && prop.CanWrite && prop.Name != "GetStepOptionsCallback")
+            {
+                var value = ConvertValue(param.Value, prop.PropertyType);
+                prop.SetValue(config, value);
             }
         }
     }

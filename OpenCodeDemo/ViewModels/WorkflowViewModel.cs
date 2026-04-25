@@ -305,6 +305,16 @@ public class WorkflowViewModel : BindableBase
             Parameters = parameters
         };
 
+        try
+        {
+            var config = StepConfigFactory.CreateDefaultConfig(definition.Type);
+            step.Config = config;
+            StepConfigFactory.UpdateStepFromConfig(config, step);
+        }
+        catch
+        {
+        }
+
         Steps.Add(step);
         UpdateStepIndices();
         SelectedStep = step;
