@@ -27,8 +27,8 @@
 
         <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Vertical" Margin="0,0,0,10">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                <TextBlock Text="流程列表:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Width="150" Height="25" Margin="0,0,10,0"/>
+                <TextBlock Text="流程列表:" VerticalAlignment="Center" Margin="0,0,10,0" Width="70"/>
+                <ComboBox ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Width="200" Height="25" Margin="0,0,10,0"/>
                 <Button Content="新增流程" Command="{Binding NewWorkflowCommand}" Width="70" Margin="0,0,20,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
@@ -38,8 +38,8 @@
                 <TextBox Text="{Binding WorkflowDescription, UpdateSourceTrigger=PropertyChanged}" Width="300" Margin="0,0,20,0"/>
             </StackPanel>
             <WrapPanel>
-                <TextBlock Text="步骤类型:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox ItemsSource="{Binding AvailableSteps}" DisplayMemberPath="Name" Width="150" Margin="0,0,10,0"
+                <TextBlock Text="步骤类型:" VerticalAlignment="Center" Margin="0,0,10,0" Width="70"/>
+                <ComboBox ItemsSource="{Binding AvailableSteps}" DisplayMemberPath="Name" Width="200" Margin="0,0,10,0"
                           x:Name="StepTypeComboBox"/>
                 <Button Content="添加步骤" Command="{Binding AddStepCommand}" CommandParameter="{Binding SelectedItem, ElementName=StepTypeComboBox}" Width="70" Margin="0,0,5,0"/>
                 <Button Content="删除步骤" Command="{Binding RemoveStepCommand}" Width="70" Margin="0,0,10,0"/>
