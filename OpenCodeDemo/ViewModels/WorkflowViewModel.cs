@@ -484,9 +484,9 @@ public class WorkflowViewModel : BindableBase
         }
 
         var existingWorkflow = _workflowRepository.GetAllWorkflowNames().Contains(WorkflowName);
-        var isNewNameOverwriting = existingWorkflow && WorkflowName != SelectedSavedWorkflowName;
+        var isOverwritingExisting = existingWorkflow && (WorkflowName != SelectedSavedWorkflowName || _hasUnsavedChanges);
 
-        if (isNewNameOverwriting)
+        if (isOverwritingExisting)
         {
             var result = System.Windows.MessageBox.Show(
                 $"流程 \"{WorkflowName}\" 已存在，是否覆盖？",
