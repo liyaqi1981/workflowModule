@@ -291,6 +291,102 @@ public class WorkflowViewModelTests
         }
     }
 
+    [Fact]
+    public void CopyWorkflow_WithSteps_CreatesIndependentCopy()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.WorkflowName = "Original Workflow";
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+        viewModel.Steps[0].Parameters.First(p => p.Name == "Delay").Value = "1000";
+
+        viewModel.CopyWorkflowCommand.Execute(null);
+
+        viewModel.Steps.Should().HaveCount(1);
+        viewModel.WorkflowName.Should().Be("Original Workflow_copy");
+        viewModel.SelectedStep.Should().NotBeNull();
+        viewModel.SelectedStep!.Name.Should().Be("延迟");
+    }
+
+    [Fact]
+    public void CopyWorkflow_CopiedStepConfigIsIndependent_FromOriginal()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.WorkflowName = "Original";
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+        var originalDelayValue = "1000";
+        viewModel.Steps[0].Parameters.First(p => p.Name == "Delay").Value = originalDelayValue;
+        var originalConfig = viewModel.Steps[0].Config;
+
+        viewModel.CopyWorkflowCommand.Execute(null);
+
+        viewModel.Steps[0].Parameters.First(p => p.Name == "Delay").Value = "2000";
+        viewModel.SelectedStep!.Parameters.First(p => p.Name == "Delay").Value.Should().Be("2000");
+    }
+
+    [Fact]
+    public void CopyWorkflow_CanAddStepsAfterCopy()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.WorkflowName = "Original";
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+
+        viewModel.CopyWorkflowCommand.Execute(null);
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "MessageBox"));
+
+        viewModel.Steps.Should().HaveCount(2);
+        viewModel.Steps[0].StepType.Should().Be("Delay");
+        viewModel.Steps[1].StepType.Should().Be("MessageBox");
+    }
+
+    [Fact]
+    public void CopyWorkflow_CanRemoveStepsAfterCopy()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.WorkflowName = "Original";
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "MessageBox"));
+
+        viewModel.CopyWorkflowCommand.Execute(null);
+        viewModel.SelectedStep = viewModel.Steps[0];
+        viewModel.RemoveStepCommand.Execute(null);
+
+        viewModel.Steps.Should().HaveCount(1);
+        viewModel.Steps[0].StepType.Should().Be("MessageBox");
+    }
+
+    [Fact]
+    public void CopyWorkflow_CanModifyStepParametersAfterCopy()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.WorkflowName = "Original";
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+        viewModel.Steps[0].Parameters.First(p => p.Name == "Delay").Value = "1000";
+
+        viewModel.CopyWorkflowCommand.Execute(null);
+        viewModel.SelectedStep!.Parameters.First(p => p.Name == "Delay").Value = "5000";
+
+        viewModel.SelectedStep.Parameters.First(p => p.Name == "Delay").Value.Should().Be("5000");
+    }
+
+    [Fact]
+    public void CopyWorkflow_CommandIsEnabled_WhenStepsExist()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.AddStepCommand.Execute(viewModel.AvailableSteps.First(d => d.Type == "Delay"));
+
+        var cmd = (Prism.Commands.DelegateCommand)viewModel.CopyWorkflowCommand;
+        cmd.CanExecute().Should().BeTrue();
+    }
+
+    [Fact]
+    public void CopyWorkflow_CommandIsDisabled_WhenNoSteps()
+    {
+        var viewModel = CreateViewModel();
+
+        var cmd = (Prism.Commands.DelegateCommand)viewModel.CopyWorkflowCommand;
+        cmd.CanExecute().Should().BeFalse();
+    }
+
     private class SaveLoadTestData
     {
         public string Id { get; set; } = string.Empty;

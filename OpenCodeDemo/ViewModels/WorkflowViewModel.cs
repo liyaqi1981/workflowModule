@@ -662,10 +662,14 @@ public class WorkflowViewModel : BindableBase
                 clonedConfig = (StepConfigBase?)JsonSerializer.Deserialize(json, step.Config.GetType(), options);
             }
 
+            var clonedParameters = step.Parameters.Select(p => new StepParameter { Name = p.Name, Value = p.Value }).ToList();
+
             var newStep = new WorkflowStep
             {
                 Name = step.Name,
+                StepType = step.StepType,
                 Config = clonedConfig,
+                Parameters = clonedParameters,
                 StepIndex = step.StepIndex
             };
             newSteps.Add(newStep);
