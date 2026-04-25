@@ -657,8 +657,9 @@ public class WorkflowViewModel : BindableBase
             StepConfigBase? clonedConfig = null;
             if (step.Config != null)
             {
-                var json = JsonSerializer.SerializeToElement(step.Config);
-                clonedConfig = (StepConfigBase?)JsonSerializer.Deserialize(json.GetRawText(), step.Config.GetType());
+                var options = new JsonSerializerOptions { WriteIndented = false };
+                var json = JsonSerializer.Serialize(step.Config, step.Config.GetType(), options);
+                clonedConfig = (StepConfigBase?)JsonSerializer.Deserialize(json, step.Config.GetType(), options);
             }
 
             var newStep = new WorkflowStep
@@ -673,11 +674,13 @@ public class WorkflowViewModel : BindableBase
         WorkflowName = newName;
         WorkflowDescription = WorkflowDescription;
         Steps = newSteps;
-        SelectedStep = null;
+        SelectedStep = newSteps.FirstOrDefault();
         SelectedSavedWorkflowName = string.Empty;
         UpdateStepIndices();
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
+        ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
+        ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
         _logService.AppendLog($"已复制流程: {originalName} -> {newName}");
     }
 
