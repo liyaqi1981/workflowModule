@@ -6,12 +6,33 @@
              xmlns:local="clr-namespace:OpenCodeDemo.Views"
              xmlns:vm="clr-namespace:OpenCodeDemo.ViewModels"
              xmlns:converters="clr-namespace:OpenCodeDemo.Converters"
+             xmlns:models="clr-namespace:OpenCodeDemo.Steps.Models"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
     <UserControl.Resources>
         <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:StepStatusToColorConverter x:Key="StepStatusToColorConverter"/>
+        <converters:StepStatusToTextConverter x:Key="StepStatusToTextConverter"/>
+        <converters:LogLevelToColorConverter x:Key="LogLevelToColorConverter"/>
+
+        <DataTemplate x:Key="StepItemTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="30" Height="20" Margin="0,0,5,0" CornerRadius="3"
+                        Background="{Binding Status, Converter={StaticResource StepStatusToColorConverter}}"
+                        VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Status, Converter={StaticResource StepStatusToTextConverter}}"
+                               Foreground="White" FontWeight="Bold" FontSize="10"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2"/>
+                </Border>
+                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                <TextBlock Text=" (" VerticalAlignment="Center" Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <TextBlock Text="{Binding ExecutionTimeMs, StringFormat={}{0:F0}ms}" VerticalAlignment="Center"
+                           Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <TextBlock Text=")" VerticalAlignment="Center" Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <Grid Margin="10">
         <Grid.RowDefinitions>
@@ -21,7 +42,7 @@
             <RowDefinition Height="150"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="280"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -64,7 +85,8 @@
                         <Button Content="▼" Command="{Binding MoveDownCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
                     </StackPanel>
 
-                    <ListBox Grid.Column="1" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="DisplayName" Margin="5"
+                    <ListBox Grid.Column="1" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
+                             ItemTemplate="{StaticResource StepItemTemplate}" Margin="5"
                              AllowDrop="True" PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
                              PreviewMouseMove="ListBox_PreviewMouseMove" Drop="ListBox_Drop">
                         <ListBox.ItemContainerStyle>
@@ -78,22 +100,38 @@
             </GroupBox>
         </Grid>
 
-        <GroupBox Grid.Row="1" Grid.Column="1" Header="步骤参数" Margin="5,0,0,5">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
-                <local:DynamicPropertyPanel Config="{Binding SelectedConfig}"/>
-            </ScrollViewer>
-        </GroupBox>
+        <Grid Grid.Row="1" Grid.Column="1" Margin="5,0,0,5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
+                <Border Background="Green" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0">
+                    <TextBlock Text="OK" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="Orange" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0">
+                    <TextBlock Text="NG" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="DodgerBlue" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0">
+                    <TextBlock Text="..." Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </StackPanel>
+            <GroupBox Grid.Row="1" Header="步骤参数">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                    <local:DynamicPropertyPanel Config="{Binding SelectedConfig}"/>
+                </ScrollViewer>
+            </GroupBox>
+        </Grid>
 
         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="执行日志:" Margin="0,5,0,5"/>
-        <TextBox Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding LogMessages, Mode=OneWay}" IsReadOnly="True"
-                 VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" FontFamily="Consolas"
-                 x:Name="LogTextBox" TextChanged="LogTextBox_TextChanged">
-            <TextBox.ContextMenu>
-                <ContextMenu>
-                    <MenuItem Header="清除" Command="{Binding ClearLogCommand}"/>
-                    <MenuItem Header="保存" Command="{Binding SaveLogCommand}"/>
-                </ContextMenu>
-            </TextBox.ContextMenu>
-        </TextBox>
+        <ListBox Grid.Row="3" Grid.ColumnSpan="2" ItemsSource="{Binding LogService.LogEntries}" Margin="0,0,0,0"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Message}" Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"
+                               FontFamily="Consolas" TextWrapping="Wrap"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </UserControl>

@@ -4,6 +4,14 @@ using System.Text.Json.Serialization;
 
 namespace OpenCodeDemo.Steps.Models;
 
+public enum StepStatus
+{
+    None,
+    Running,
+    Success,
+    Error
+}
+
 public class WorkflowStep : INotifyPropertyChanged
 {
     private string _id = Guid.NewGuid().ToString();
@@ -13,6 +21,8 @@ public class WorkflowStep : INotifyPropertyChanged
     private List<StepParameter> _parameters = new();
     private StepConfigBase? _config;
     private int _stepIndex = -1;
+    private StepStatus _status = StepStatus.None;
+    private double _executionTimeMs = 0;
 
     [JsonIgnore]
     public string Id
@@ -60,6 +70,20 @@ public class WorkflowStep : INotifyPropertyChanged
     {
         get => _stepIndex;
         set { _stepIndex = value; OnPropertyChanged(); OnPropertyChanged(nameof(DisplayName)); }
+    }
+
+    [JsonIgnore]
+    public StepStatus Status
+    {
+        get => _status;
+        set { _status = value; OnPropertyChanged(); }
+    }
+
+    [JsonIgnore]
+    public double ExecutionTimeMs
+    {
+        get => _executionTimeMs;
+        set { _executionTimeMs = value; OnPropertyChanged(); }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

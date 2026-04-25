@@ -318,14 +318,51 @@ public class WorkflowViewModel : BindableBase
 
         IsExecuting = true;
 
+        foreach (var step in Steps)
+        {
+            step.Status = StepStatus.None;
+            step.ExecutionTimeMs = 0;
+        }
+
         try
         {
             _logService.AppendLog("=== Workflow Execution Started ===");
+            var totalStartTime = DateTime.Now;
 
-            var results = await _workflowService.ExecuteWorkflowAsync(Steps.ToList(), _logService.AppendLog);
+            for (int i = 0; i < Steps.Count; i++)
+            {
+                var step = Steps[i];
+                step.Status = StepStatus.Running;
 
+                var stepStartTime = DateTime.Now;
+                var result = await _workflowService.ExecuteWorkflowAsync(new List<WorkflowStep> { step }, _logService.AppendLog);
+                var stepElapsed = (DateTime.Now - stepStartTime).TotalMilliseconds;
+                step.ExecutionTimeMs = stepElapsed;
+
+                if (result.Count > 0 && result[0])
+                {
+                    step.Status = StepStatus.Success;
+                    _logService.AppendLog($"[OK] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
+                }
+                else
+                {
+                    step.Status = StepStatus.Error;
+                    _logService.AppendLog($"[NG] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
+                    var config = step.Config;
+                    var continueOnError = config?.ContinueOnError ?? true;
+                    if (!continueOnError)
+                    {
+                        _logService.AppendLog("流程停止执行（出错后继续=False）");
+                        break;
+                    }
+                }
+            }
+
+            var totalElapsed = (DateTime.Now - totalStartTime).TotalMilliseconds;
+            var successCount = Steps.Count(s => s.Status == StepStatus.Success);
+            var errorCount = Steps.Count(s => s.Status == StepStatus.Error);
             _logService.AppendLog($"\n=== Workflow Execution Completed ===");
-            _logService.AppendLog($"Total Steps: {results.Count}, Success: {results.Count(r => r)}, Failed: {results.Count(r => !r)}");
+            _logService.AppendLog($"Total: {Steps.Count}, OK: {successCount}, NG: {errorCount}, Time: {totalElapsed:F0}ms");
         }
         finally
         {

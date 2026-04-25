@@ -1,11 +1,20 @@
 using Microsoft.Win32;
 using Prism.Mvvm;
+using System.Collections.ObjectModel;
 
 namespace OpenCodeDemo.Services;
+
+public class LogEntry
+{
+    public DateTime Timestamp { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public StepLogLevel Level { get; set; }
+}
 
 public class LogService : BindableBase, ILogService
 {
     private string _logMessages = string.Empty;
+    private ObservableCollection<LogEntry> _logEntries = new();
 
     public string LogMessages
     {
@@ -13,15 +22,29 @@ public class LogService : BindableBase, ILogService
         private set => SetProperty(ref _logMessages, value);
     }
 
+    public ObservableCollection<LogEntry> LogEntries
+    {
+        get => _logEntries;
+        private set => SetProperty(ref _logEntries, value);
+    }
+
     public void AppendLog(string message, StepLogLevel level = StepLogLevel.INFO)
     {
         var timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff");
         LogMessages += $"[{timestamp}] [{level}] {message}\n";
+
+        LogEntries.Add(new LogEntry
+        {
+            Timestamp = DateTime.Now,
+            Message = message,
+            Level = level
+        });
     }
 
     public void ClearLog()
     {
         LogMessages = string.Empty;
+        LogEntries.Clear();
     }
 
     public void SaveLog()
