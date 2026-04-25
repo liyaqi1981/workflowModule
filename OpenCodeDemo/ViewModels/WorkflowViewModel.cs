@@ -26,6 +26,8 @@ public class WorkflowViewModel : BindableBase
     private List<string> _sourceStepOptions = new();
     private ObservableCollection<string> _savedWorkflowNames = new();
     private string _selectedSavedWorkflowName = string.Empty;
+    private StepStatus _workflowResult = StepStatus.None;
+    private double _totalExecutionTimeMs;
 
     public WorkflowViewModel() : this(new WorkflowService(), new LogService(), new WorkflowRepository())
     {
@@ -152,6 +154,18 @@ public class WorkflowViewModel : BindableBase
     {
         get => _workflowDescription;
         set => SetProperty(ref _workflowDescription, value);
+    }
+
+    public StepStatus WorkflowResult
+    {
+        get => _workflowResult;
+        set { SetProperty(ref _workflowResult, value); }
+    }
+
+    public double TotalExecutionTimeMs
+    {
+        get => _totalExecutionTimeMs;
+        set { SetProperty(ref _totalExecutionTimeMs, value); }
     }
 
     public ObservableCollection<StepDefinition> AvailableSteps { get; } = new();
@@ -363,6 +377,8 @@ public class WorkflowViewModel : BindableBase
             var errorCount = Steps.Count(s => s.Status == StepStatus.Error);
             _logService.AppendLog($"\n=== Workflow Execution Completed ===");
             _logService.AppendLog($"Total: {Steps.Count}, OK: {successCount}, NG: {errorCount}, Time: {totalElapsed:F0}ms");
+            TotalExecutionTimeMs = totalElapsed;
+            WorkflowResult = errorCount > 0 ? StepStatus.Error : StepStatus.Success;
         }
         finally
         {

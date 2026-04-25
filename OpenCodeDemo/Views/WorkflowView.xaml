@@ -16,6 +16,8 @@
         <converters:StepStatusToColorConverter x:Key="StepStatusToColorConverter"/>
         <converters:StepStatusToTextConverter x:Key="StepStatusToTextConverter"/>
         <converters:LogLevelToColorConverter x:Key="LogLevelToColorConverter"/>
+        <converters:StepStatusToVisibilityConverter x:Key="StepStatusToVisibilityConverter"/>
+        <converters:DoubleToVisibilityConverter x:Key="DoubleToVisibilityConverter"/>
 
         <DataTemplate x:Key="StepItemTemplate">
             <StackPanel Orientation="Horizontal">
@@ -105,16 +107,13 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
-                <Border Background="Green" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0">
-                    <TextBlock Text="OK" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5" HorizontalAlignment="Right">
+                <Border Background="{Binding WorkflowResult, Converter={StaticResource StepStatusToColorConverter}}" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0"
+                        Visibility="{Binding WorkflowResult, Converter={StaticResource StepStatusToVisibilityConverter}}">
+                    <TextBlock Text="{Binding WorkflowResult, Converter={StaticResource StepStatusToTextConverter}}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <Border Background="Orange" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0">
-                    <TextBlock Text="NG" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <Border Background="DodgerBlue" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0">
-                    <TextBlock Text="..." Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                <TextBlock Text="{Binding TotalExecutionTimeMs, StringFormat=总时间: {0:F0}ms}" VerticalAlignment="Center" FontWeight="Bold"
+                           Visibility="{Binding TotalExecutionTimeMs, Converter={StaticResource DoubleToVisibilityConverter}}"/>
             </StackPanel>
             <GroupBox Grid.Row="1" Header="步骤参数">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
