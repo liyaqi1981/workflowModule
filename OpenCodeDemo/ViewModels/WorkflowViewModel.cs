@@ -646,18 +646,25 @@ public class WorkflowViewModel : BindableBase
 
     private void CopyWorkflow()
     {
-        if (string.IsNullOrWhiteSpace(WorkflowName)) return;
+        if (Steps.Count == 0) return;
 
         var originalName = WorkflowName;
-        var newName = WorkflowName + "_copy";
+        var newName = string.IsNullOrWhiteSpace(originalName) ? "Workflow_copy" : originalName + "_copy";
 
         var newSteps = new ObservableCollection<WorkflowStep>();
         foreach (var step in Steps)
         {
+            StepConfigBase? clonedConfig = null;
+            if (step.Config != null)
+            {
+                var json = JsonSerializer.SerializeToElement(step.Config);
+                clonedConfig = (StepConfigBase?)JsonSerializer.Deserialize(json.GetRawText(), step.Config.GetType());
+            }
+
             var newStep = new WorkflowStep
             {
                 Name = step.Name,
-                Config = step.Config,
+                Config = clonedConfig,
                 StepIndex = step.StepIndex
             };
             newSteps.Add(newStep);
@@ -670,6 +677,7 @@ public class WorkflowViewModel : BindableBase
         SelectedSavedWorkflowName = string.Empty;
         UpdateStepIndices();
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+        ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
         _logService.AppendLog($"已复制流程: {originalName} -> {newName}");
     }
 
