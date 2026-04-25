@@ -28,6 +28,7 @@ public class WorkflowViewModel : BindableBase
     private string _selectedSavedWorkflowName = string.Empty;
     private StepStatus _workflowResult = StepStatus.None;
     private double _totalExecutionTimeMs;
+    private bool _hasUnsavedChanges;
 
     public WorkflowViewModel() : this(new WorkflowService(), new LogService(), new WorkflowRepository())
     {
@@ -45,7 +46,7 @@ public class WorkflowViewModel : BindableBase
         ExecuteWorkflowCommand = new DelegateCommand(async () => await ExecuteWorkflowAsync(), () => !IsExecuting && Steps.Count > 0);
         MoveUpCommand = new DelegateCommand(MoveUp, CanMoveUp);
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
-        SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
+        SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0 && _hasUnsavedChanges);
         DeleteWorkflowCommand = new DelegateCommand(DeleteWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
         ExportWorkflowCommand = new DelegateCommand(ExportWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
         ImportWorkflowCommand = new DelegateCommand(ImportWorkflow);
@@ -273,6 +274,8 @@ public class WorkflowViewModel : BindableBase
         if (_selectedStep == null || _selectedConfig == null) return;
         StepConfigFactory.UpdateStep(_selectedConfig, _selectedStep);
         _selectedStep.Config = _selectedConfig;
+        _hasUnsavedChanges = true;
+        ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
     }
 
     private void AddStep(StepDefinition? definition)
@@ -318,6 +321,7 @@ public class WorkflowViewModel : BindableBase
         Steps.Add(step);
         UpdateStepIndices();
         SelectedStep = step;
+        _hasUnsavedChanges = true;
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
@@ -332,6 +336,7 @@ public class WorkflowViewModel : BindableBase
             Steps.Remove(SelectedStep);
             UpdateStepIndices();
             SelectedStep = Steps.LastOrDefault();
+            _hasUnsavedChanges = true;
             ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
@@ -435,6 +440,7 @@ public class WorkflowViewModel : BindableBase
             Steps.Move(index, index - 1);
             UpdateStepIndices();
             SelectedStep = Steps[index - 1];
+            _hasUnsavedChanges = true;
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"步骤向上移动: {SelectedStep.Name}");
@@ -452,6 +458,7 @@ public class WorkflowViewModel : BindableBase
             Steps.Move(index, index + 1);
             UpdateStepIndices();
             SelectedStep = Steps[index + 1];
+            _hasUnsavedChanges = true;
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"步骤向下移动: {SelectedStep.Name}");
@@ -477,9 +484,9 @@ public class WorkflowViewModel : BindableBase
         }
 
         var existingWorkflow = _workflowRepository.GetAllWorkflowNames().Contains(WorkflowName);
-        var isOverwriting = existingWorkflow && WorkflowName != SelectedSavedWorkflowName;
+        var isNewNameOverwriting = existingWorkflow && WorkflowName != SelectedSavedWorkflowName;
 
-        if (isOverwriting)
+        if (isNewNameOverwriting)
         {
             var result = System.Windows.MessageBox.Show(
                 $"流程 \"{WorkflowName}\" 已存在，是否覆盖？",
@@ -507,6 +514,8 @@ public class WorkflowViewModel : BindableBase
             _workflowRepository.SaveWorkflow(workflow);
             RefreshSavedWorkflowNames();
             SelectedSavedWorkflowName = WorkflowName;
+            _hasUnsavedChanges = false;
+            ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
             _logService.AppendLog($"流程已保存到数据库: {WorkflowName}");
         }
         catch (Exception ex)
@@ -536,8 +545,11 @@ public class WorkflowViewModel : BindableBase
                 }
                 UpdateStepIndices();
                 SelectedStep = Steps.FirstOrDefault();
+                SelectedSavedWorkflowName = WorkflowName;
+                _hasUnsavedChanges = false;
                 ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
+                ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
                 _logService.AppendLog($"已从数据库加载流程: {workflow.Name}");
             }
         }
