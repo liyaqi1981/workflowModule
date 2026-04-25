@@ -154,6 +154,10 @@
               "target": "Package",
               "version": "[4.6.1, )"
             },
+            "Microsoft.Data.Sqlite": {
+              "target": "Package",
+              "version": "[10.0.7, )"
+            },
             "OpenCvSharp4": {
               "target": "Package",
               "version": "[4.9.0.20240103, )"

@@ -36,28 +36,50 @@
             <Button Content="执行流程" Command="{Binding ExecuteWorkflowCommand}" Width="80" IsEnabled="{Binding IsExecuting, Converter={StaticResource InverseBoolConverter}}"/>
         </StackPanel>
 
+        <GroupBox Grid.Row="1" Grid.Column="0" Header="已保存的流程" Margin="0,0,5,5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <ComboBox Grid.Row="0" ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Margin="5" Height="25"/>
+                <ListBox Grid.Row="1" ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Margin="5" DisplayMemberPath="."/>
+            </Grid>
+        </GroupBox>
+
         <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,5,5">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,5,0">
-                <Button Content="▲" Command="{Binding MoveUpCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
-                <Button Content="▼" Command="{Binding MoveDownCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
-            </StackPanel>
+            <GroupBox Grid.Row="0" Header="已保存流程" Margin="0,0,0,5">
+                <ComboBox ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Height="25" Margin="5"/>
+            </GroupBox>
 
-            <GroupBox Grid.Column="1" Header="步骤列表">
-                <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="DisplayName" Margin="5"
-                         AllowDrop="True" PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
-                         PreviewMouseMove="ListBox_PreviewMouseMove" Drop="ListBox_Drop">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Padding" Value="5"/>
-                            <Setter Property="AllowDrop" Value="True"/>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                </ListBox>
+            <GroupBox Grid.Row="1" Header="步骤列表">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,5,0">
+                        <Button Content="▲" Command="{Binding MoveUpCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
+                        <Button Content="▼" Command="{Binding MoveDownCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
+                    </StackPanel>
+
+                    <ListBox Grid.Column="1" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="DisplayName" Margin="5"
+                             AllowDrop="True" PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
+                             PreviewMouseMove="ListBox_PreviewMouseMove" Drop="ListBox_Drop">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="5"/>
+                                <Setter Property="AllowDrop" Value="True"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                </Grid>
             </GroupBox>
         </Grid>
 

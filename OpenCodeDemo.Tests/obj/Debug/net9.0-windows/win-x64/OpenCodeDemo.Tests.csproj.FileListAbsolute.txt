@@ -137,3 +137,8 @@ D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\cvOled
 D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\OpenCvSharp.dll
 D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\OpenCvSharpExtern.dll
 D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\opencv_videoio_ffmpeg490_64.dll
+D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\Microsoft.Data.Sqlite.dll
+D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\SQLitePCLRaw.batteries_v2.dll
+D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\SQLitePCLRaw.core.dll
+D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\SQLitePCLRaw.provider.e_sqlite3.dll
+D:\repos\opencodeTest\OpenCodeDemo.Tests\bin\Debug\net9.0-windows\win-x64\e_sqlite3.dll

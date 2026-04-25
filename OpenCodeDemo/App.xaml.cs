@@ -24,6 +24,7 @@ public partial class App : PrismApplication
         containerRegistry.RegisterInstance<ILogService>(log);
         containerRegistry.RegisterInstance<IServiceRegistry>(registry);
         containerRegistry.RegisterInstance<IImageDataStore>(imageStore);
+        containerRegistry.RegisterInstance<IWorkflowRepository>(new WorkflowRepository());
         containerRegistry.RegisterSingleton<ICvOledService, CvOledService>();
         containerRegistry.RegisterSingleton<IWorkflowService, WorkflowService>();
         containerRegistry.RegisterSingleton<WorkflowViewModel>();

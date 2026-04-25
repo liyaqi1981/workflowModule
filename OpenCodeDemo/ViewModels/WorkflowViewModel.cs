@@ -16,6 +16,7 @@ public class WorkflowViewModel : BindableBase
 {
     private readonly IWorkflowService _workflowService;
     private readonly ILogService _logService;
+    private readonly IWorkflowRepository _workflowRepository;
     private ObservableCollection<WorkflowStep> _steps = new();
     private WorkflowStep? _selectedStep;
     private StepConfigBase? _selectedConfig;
@@ -23,15 +24,18 @@ public class WorkflowViewModel : BindableBase
     private string _workflowName = string.Empty;
     private string _workflowDescription = string.Empty;
     private List<string> _sourceStepOptions = new();
+    private ObservableCollection<string> _savedWorkflowNames = new();
+    private string _selectedSavedWorkflowName = string.Empty;
 
-    public WorkflowViewModel() : this(new WorkflowService(), new LogService())
+    public WorkflowViewModel() : this(new WorkflowService(), new LogService(), new WorkflowRepository())
     {
     }
 
-    public WorkflowViewModel(IWorkflowService workflowService, ILogService logService)
+    public WorkflowViewModel(IWorkflowService workflowService, ILogService logService, IWorkflowRepository workflowRepository)
     {
         _workflowService = workflowService;
         _logService = logService;
+        _workflowRepository = workflowRepository;
         _logService.PropertyChanged += OnLogServicePropertyChanged;
 
         AddStepCommand = new DelegateCommand<StepDefinition>(AddStep);
@@ -39,12 +43,23 @@ public class WorkflowViewModel : BindableBase
         ExecuteWorkflowCommand = new DelegateCommand(async () => await ExecuteWorkflowAsync(), () => !IsExecuting && Steps.Count > 0);
         MoveUpCommand = new DelegateCommand(MoveUp, CanMoveUp);
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
-        SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
-        LoadWorkflowCommand = new DelegateCommand(LoadWorkflow);
+        SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0 && !string.IsNullOrWhiteSpace(WorkflowName));
+        LoadWorkflowCommand = new DelegateCommand(LoadWorkflowFromDb, () => SavedWorkflowNames.Count > 0);
         ClearLogCommand = new DelegateCommand(ClearLog);
         SaveLogCommand = new DelegateCommand(SaveLog);
 
         LoadAvailableSteps();
+        RefreshSavedWorkflowNames();
+    }
+
+    private void RefreshSavedWorkflowNames()
+    {
+        SavedWorkflowNames.Clear();
+        var names = _workflowRepository.GetAllWorkflowNames();
+        foreach (var name in names)
+        {
+            SavedWorkflowNames.Add(name);
+        }
     }
 
     public ObservableCollection<WorkflowStep> Steps
@@ -63,6 +78,18 @@ public class WorkflowViewModel : BindableBase
     {
         get => _sourceStepOptions;
         private set => SetProperty(ref _sourceStepOptions, value);
+    }
+
+    public ObservableCollection<string> SavedWorkflowNames
+    {
+        get => _savedWorkflowNames;
+        private set => SetProperty(ref _savedWorkflowNames, value);
+    }
+
+    public string SelectedSavedWorkflowName
+    {
+        get => _selectedSavedWorkflowName;
+        set => SetProperty(ref _selectedSavedWorkflowName, value);
     }
 
     public WorkflowStep? SelectedStep
@@ -333,89 +360,61 @@ public class WorkflowViewModel : BindableBase
 
     private void SaveWorkflow()
     {
-        var dialog = new Microsoft.Win32.SaveFileDialog
+        if (string.IsNullOrWhiteSpace(WorkflowName))
         {
-            Title = "保存流程",
-            Filter = "流程文件 (*.json)|*.json",
-            DefaultExt = ".json"
+            _logService.AppendLog("请先输入流程名称", StepLogLevel.WARNING);
+            return;
+        }
+
+        var workflow = new Workflow
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = WorkflowName,
+            Description = WorkflowDescription,
+            Steps = Steps.ToList()
         };
 
-        if (dialog.ShowDialog() == true)
+        try
         {
-            var workflowData = new WorkflowData
-            {
-                Id = Guid.NewGuid().ToString(),
-                Name = WorkflowName,
-                Description = WorkflowDescription,
-                Steps = Steps.ToList()
-            };
-
-            var options = new JsonSerializerOptions
-            {
-                WriteIndented = true,
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-            };
-
-            var json = JsonSerializer.Serialize(workflowData, options);
-            System.IO.File.WriteAllText(dialog.FileName, json);
-            _logService.AppendLog($"流程已保存到: {dialog.FileName}");
+            _workflowRepository.SaveWorkflow(workflow);
+            RefreshSavedWorkflowNames();
+            _logService.AppendLog($"流程已保存到数据库: {WorkflowName}");
+        }
+        catch (Exception ex)
+        {
+            _logService.AppendLog($"保存失败: {ex.Message}", StepLogLevel.ERROR);
         }
     }
 
-    private void LoadWorkflow()
+    private void LoadWorkflowFromDb()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
+        if (string.IsNullOrWhiteSpace(SelectedSavedWorkflowName))
         {
-            Title = "加载流程",
-            Filter = "流程文件 (*.json)|*.json"
-        };
+            _logService.AppendLog("请先从列表选择要加载的流程", StepLogLevel.WARNING);
+            return;
+        }
 
-        if (dialog.ShowDialog() == true)
+        try
         {
-            try
+            var workflow = _workflowRepository.LoadWorkflow(SelectedSavedWorkflowName);
+            if (workflow != null)
             {
-                var json = System.IO.File.ReadAllText(dialog.FileName);
-                var options = new JsonSerializerOptions
+                WorkflowName = workflow.Name;
+                WorkflowDescription = workflow.Description;
+                Steps.Clear();
+                foreach (var step in workflow.Steps)
                 {
-                    PropertyNameCaseInsensitive = true
-                };
-
-                var workflowData = JsonSerializer.Deserialize<WorkflowData>(json, options);
-                if (workflowData?.Steps != null)
-                {
-                    if (!string.IsNullOrEmpty(workflowData.Name))
-                    {
-                        WorkflowName = workflowData.Name;
-                    }
-                    if (!string.IsNullOrEmpty(workflowData.Description))
-                    {
-                        WorkflowDescription = workflowData.Description;
-                    }
-
-                    Steps.Clear();
-                    foreach (var step in workflowData.Steps)
-                    {
-                        foreach (var param in step.Parameters)
-                        {
-                            var stepDef = AvailableSteps.FirstOrDefault(s => s.Type == step.StepType);
-                            if (stepDef != null && stepDef.ParameterOptions.TryGetValue(param.Name, out var opts))
-                            {
-                                param.Options = opts;
-                            }
-                        }
-                        Steps.Add(step);
-                    }
-                    UpdateStepIndices();
-                    SelectedStep = Steps.FirstOrDefault();
-                    ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
-                    ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-                    _logService.AppendLog($"流程已从: {dialog.FileName}");
+                    Steps.Add(step);
                 }
+                UpdateStepIndices();
+                SelectedStep = Steps.FirstOrDefault();
+                ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+                _logService.AppendLog($"已从数据库加载流程: {workflow.Name}");
             }
-            catch (Exception ex)
-            {
-                _logService.AppendLog($"加载失败: {ex.Message}", StepLogLevel.ERROR);
-            }
+        }
+        catch (Exception ex)
+        {
+            _logService.AppendLog($"加载失败: {ex.Message}", StepLogLevel.ERROR);
         }
     }
 
