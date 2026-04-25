@@ -43,8 +43,8 @@ public class WorkflowViewModel : BindableBase
         ExecuteWorkflowCommand = new DelegateCommand(async () => await ExecuteWorkflowAsync(), () => !IsExecuting && Steps.Count > 0);
         MoveUpCommand = new DelegateCommand(MoveUp, CanMoveUp);
         MoveDownCommand = new DelegateCommand(MoveDown, CanMoveDown);
-        SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0 && !string.IsNullOrWhiteSpace(WorkflowName));
-        LoadWorkflowCommand = new DelegateCommand(LoadWorkflowFromDb, () => SavedWorkflowNames.Count > 0);
+        SaveWorkflowCommand = new DelegateCommand(SaveWorkflow, () => Steps.Count > 0);
+        LoadWorkflowCommand = new DelegateCommand(LoadWorkflowFromDb);
         ClearLogCommand = new DelegateCommand(ClearLog);
         SaveLogCommand = new DelegateCommand(SaveLog);
 
