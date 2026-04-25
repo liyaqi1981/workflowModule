@@ -337,8 +337,11 @@ public class WorkflowViewModel : BindableBase
 
         foreach (var step in Steps)
         {
-            step.Status = StepStatus.None;
-            step.ExecutionTimeMs = 0;
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                step.Status = StepStatus.None;
+                step.ExecutionTimeMs = 0;
+            });
         }
 
         try
@@ -349,29 +352,42 @@ public class WorkflowViewModel : BindableBase
             for (int i = 0; i < Steps.Count; i++)
             {
                 var step = Steps[i];
-                step.Status = StepStatus.Running;
+                await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    step.Status = StepStatus.Running;
+                });
 
                 var stepStartTime = DateTime.Now;
                 var result = await _workflowService.ExecuteWorkflowAsync(new List<WorkflowStep> { step }, _logService.AppendLog);
                 var stepElapsed = (DateTime.Now - stepStartTime).TotalMilliseconds;
-                step.ExecutionTimeMs = stepElapsed;
 
-                if (result.Count > 0 && result[0])
+                await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    step.Status = StepStatus.Success;
-                    _logService.AppendLog($"[OK] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
-                }
-                else
-                {
-                    step.Status = StepStatus.Error;
-                    _logService.AppendLog($"[NG] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
-                    var config = step.Config;
-                    var continueOnError = config?.ContinueOnError ?? true;
-                    if (!continueOnError)
+                    step.ExecutionTimeMs = stepElapsed;
+
+                    if (result.Count > 0 && result[0])
                     {
-                        _logService.AppendLog("流程停止执行（出错后继续=False）");
-                        break;
+                        step.Status = StepStatus.Success;
+                        _logService.AppendLog($"[OK] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
                     }
+                    else
+                    {
+                        step.Status = StepStatus.Error;
+                        _logService.AppendLog($"[NG] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
+                        var config = step.Config;
+                        var continueOnError = config?.ContinueOnError ?? true;
+                        if (!continueOnError)
+                        {
+                            _logService.AppendLog("流程停止执行（出错后继续=False）");
+                        }
+                    }
+                });
+
+                var config2 = step.Config;
+                var continueOnError2 = config2?.ContinueOnError ?? true;
+                if (!continueOnError2 && step.Status == StepStatus.Error)
+                {
+                    break;
                 }
             }
 
