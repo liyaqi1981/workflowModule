@@ -47,6 +47,7 @@ public class WorkflowViewModel : BindableBase
         DeleteWorkflowCommand = new DelegateCommand(DeleteWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
         ExportWorkflowCommand = new DelegateCommand(ExportWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
         ImportWorkflowCommand = new DelegateCommand(ImportWorkflow);
+        NewWorkflowCommand = new DelegateCommand(NewWorkflow);
         ClearLogCommand = new DelegateCommand(ClearLog);
         SaveLogCommand = new DelegateCommand(SaveLog);
 
@@ -164,6 +165,7 @@ public class WorkflowViewModel : BindableBase
     public ICommand DeleteWorkflowCommand { get; }
     public ICommand ExportWorkflowCommand { get; }
     public ICommand ImportWorkflowCommand { get; }
+    public ICommand NewWorkflowCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand SaveLogCommand { get; }
 
@@ -544,6 +546,18 @@ public class WorkflowViewModel : BindableBase
                 _logService.AppendLog($"导入失败: {ex.Message}", StepLogLevel.ERROR);
             }
         }
+    }
+
+    private void NewWorkflow()
+    {
+        WorkflowName = string.Empty;
+        WorkflowDescription = string.Empty;
+        SelectedSavedWorkflowName = string.Empty;
+        Steps.Clear();
+        SelectedStep = null;
+        UpdateStepIndices();
+        ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+        _logService.AppendLog("已创建新流程");
     }
 
     private void ClearLog()

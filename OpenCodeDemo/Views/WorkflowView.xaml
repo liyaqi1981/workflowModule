@@ -27,8 +27,9 @@
 
         <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Vertical" Margin="0,0,0,10">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                <TextBlock Text="已保存流程:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Width="150" Height="25" Margin="0,0,20,0"/>
+                <TextBlock Text="流程列表:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Width="150" Height="25" Margin="0,0,10,0"/>
+                <Button Content="新增流程" Command="{Binding NewWorkflowCommand}" Width="70" Margin="0,0,20,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                 <TextBlock Text="流程名称:" VerticalAlignment="Center" Margin="0,0,10,0" Width="70"/>
