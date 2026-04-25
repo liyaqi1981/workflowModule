@@ -50,7 +50,7 @@ public class WorkflowViewModel : BindableBase
         ExportWorkflowCommand = new DelegateCommand(ExportWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
         ImportWorkflowCommand = new DelegateCommand(ImportWorkflow);
         NewWorkflowCommand = new DelegateCommand(NewWorkflow);
-        CopyWorkflowCommand = new DelegateCommand(CopyWorkflow, () => !string.IsNullOrWhiteSpace(WorkflowName));
+        CopyWorkflowCommand = new DelegateCommand(CopyWorkflow, () => Steps.Count > 0);
         ClearLogCommand = new DelegateCommand(ClearLog);
         SaveLogCommand = new DelegateCommand(SaveLog);
 
@@ -132,6 +132,7 @@ public class WorkflowViewModel : BindableBase
     }
 
     public string LogMessages => _logService.LogMessages;
+    public ILogService LogService => _logService;
 
     public bool IsExecuting
     {
