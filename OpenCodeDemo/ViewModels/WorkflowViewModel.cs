@@ -337,7 +337,7 @@ public class WorkflowViewModel : BindableBase
 
         foreach (var step in Steps)
         {
-            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
                 step.Status = StepStatus.None;
                 step.ExecutionTimeMs = 0;
@@ -346,22 +346,27 @@ public class WorkflowViewModel : BindableBase
 
         try
         {
-            _logService.AppendLog("=== Workflow Execution Started ===");
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                _logService.AppendLog("=== Workflow Execution Started ==="));
             var totalStartTime = DateTime.Now;
 
             for (int i = 0; i < Steps.Count; i++)
             {
                 var step = Steps[i];
-                await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                System.Windows.Application.Current.Dispatcher.Invoke(() =>
                 {
                     step.Status = StepStatus.Running;
                 });
 
                 var stepStartTime = DateTime.Now;
-                var result = await _workflowService.ExecuteWorkflowAsync(new List<WorkflowStep> { step }, _logService.AppendLog);
+                var result = await _workflowService.ExecuteWorkflowAsync(new List<WorkflowStep> { step }, (msg, level) =>
+                {
+                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                        _logService.AppendLog(msg, level));
+                });
                 var stepElapsed = (DateTime.Now - stepStartTime).TotalMilliseconds;
 
-                await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                System.Windows.Application.Current.Dispatcher.Invoke(() =>
                 {
                     step.ExecutionTimeMs = stepElapsed;
 
@@ -394,10 +399,13 @@ public class WorkflowViewModel : BindableBase
             var totalElapsed = (DateTime.Now - totalStartTime).TotalMilliseconds;
             var successCount = Steps.Count(s => s.Status == StepStatus.Success);
             var errorCount = Steps.Count(s => s.Status == StepStatus.Error);
-            _logService.AppendLog($"\n=== Workflow Execution Completed ===");
-            _logService.AppendLog($"Total: {Steps.Count}, OK: {successCount}, NG: {errorCount}, Time: {totalElapsed:F0}ms");
-            TotalExecutionTimeMs = totalElapsed;
-            WorkflowResult = errorCount > 0 ? StepStatus.Error : StepStatus.Success;
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                _logService.AppendLog($"\n=== Workflow Execution Completed ===");
+                _logService.AppendLog($"Total: {Steps.Count}, OK: {successCount}, NG: {errorCount}, Time: {totalElapsed:F0}ms");
+                TotalExecutionTimeMs = totalElapsed;
+                WorkflowResult = errorCount > 0 ? StepStatus.Error : StepStatus.Success;
+            });
         }
         finally
         {
