@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace OpenCodeDemo.Steps.Models;
 
@@ -22,6 +23,7 @@ public abstract class StepConfigBase : INotifyPropertyChanged
         set { if (_continueOnError != value) { _continueOnError = value; OnPropertyChanged(); } }
     }
 
+    [JsonIgnore]
     public Func<string, List<string>>? GetStepOptionsCallback { get; set; }
 }
 
