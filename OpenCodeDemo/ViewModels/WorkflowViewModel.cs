@@ -50,6 +50,7 @@ public class WorkflowViewModel : BindableBase
         ExportWorkflowCommand = new DelegateCommand(ExportWorkflow, () => !string.IsNullOrWhiteSpace(SelectedSavedWorkflowName));
         ImportWorkflowCommand = new DelegateCommand(ImportWorkflow);
         NewWorkflowCommand = new DelegateCommand(NewWorkflow);
+        CopyWorkflowCommand = new DelegateCommand(CopyWorkflow, () => !string.IsNullOrWhiteSpace(WorkflowName));
         ClearLogCommand = new DelegateCommand(ClearLog);
         SaveLogCommand = new DelegateCommand(SaveLog);
 
@@ -180,6 +181,7 @@ public class WorkflowViewModel : BindableBase
     public ICommand ExportWorkflowCommand { get; }
     public ICommand ImportWorkflowCommand { get; }
     public ICommand NewWorkflowCommand { get; }
+    public ICommand CopyWorkflowCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand SaveLogCommand { get; }
 
@@ -611,6 +613,35 @@ public class WorkflowViewModel : BindableBase
         UpdateStepIndices();
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
         _logService.AppendLog("已创建新流程");
+    }
+
+    private void CopyWorkflow()
+    {
+        if (string.IsNullOrWhiteSpace(WorkflowName)) return;
+
+        var originalName = WorkflowName;
+        var newName = WorkflowName + "_copy";
+
+        var newSteps = new ObservableCollection<WorkflowStep>();
+        foreach (var step in Steps)
+        {
+            var newStep = new WorkflowStep
+            {
+                Name = step.Name,
+                Config = step.Config,
+                StepIndex = step.StepIndex
+            };
+            newSteps.Add(newStep);
+        }
+
+        WorkflowName = newName;
+        WorkflowDescription = WorkflowDescription;
+        Steps = newSteps;
+        SelectedStep = null;
+        SelectedSavedWorkflowName = string.Empty;
+        UpdateStepIndices();
+        ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+        _logService.AppendLog($"已复制流程: {originalName} -> {newName}");
     }
 
     private void ClearLog()
