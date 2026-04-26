@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace OpenCodeDemo.Services;
 
@@ -13,6 +14,7 @@ public class LogEntry
 
 public class LogService : BindableBase, ILogService
 {
+    private readonly object _lock = new();
     private string _logMessages = string.Empty;
     private ObservableCollection<LogEntry> _logEntries = new();
 
@@ -28,23 +30,48 @@ public class LogService : BindableBase, ILogService
         private set => SetProperty(ref _logEntries, value);
     }
 
+    public void Debug(string message) => AppendLog(message, StepLogLevel.DEBUG);
+
+    public void Info(string message) => AppendLog(message, StepLogLevel.INFO);
+
+    public void Warn(string message) => AppendLog(message, StepLogLevel.WARNING);
+
+    public void Error(string message) => AppendLog(message, StepLogLevel.ERROR);
+
     public void AppendLog(string message, StepLogLevel level = StepLogLevel.INFO)
     {
-        var timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff");
-        LogMessages += $"[{timestamp}] [{level}] {message}\n";
-
-        LogEntries.Add(new LogEntry
+        var entry = new LogEntry
         {
             Timestamp = DateTime.Now,
             Message = message,
             Level = level
+        };
+
+        lock (_lock)
+        {
+            var timestamp = entry.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff");
+            LogMessages += $"[{timestamp}] [{level}] {message}\n";
+        }
+
+        System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+        {
+            lock (_lock)
+            {
+                LogEntries.Add(entry);
+            }
         });
     }
 
     public void ClearLog()
     {
-        LogMessages = string.Empty;
-        LogEntries.Clear();
+        lock (_lock)
+        {
+            LogMessages = string.Empty;
+            System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+            {
+                LogEntries.Clear();
+            });
+        }
     }
 
     public void SaveLog()
@@ -58,7 +85,12 @@ public class LogService : BindableBase, ILogService
 
         if (dialog.ShowDialog() == true)
         {
-            System.IO.File.WriteAllText(dialog.FileName, LogMessages);
+            string content;
+            lock (_lock)
+            {
+                content = LogMessages;
+            }
+            System.IO.File.WriteAllText(dialog.FileName, content);
         }
     }
 }
