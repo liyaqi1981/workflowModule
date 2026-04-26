@@ -20,17 +20,17 @@ public class SimAlgorithmService : IAlgorithmService
 
     public Task<Dictionary<string, object>> ComputeAsync(ImageData image, string paramPath)
     {
-        _log.AppendLog($"[{Name}] Compute(image={image.Width}x{image.Height}, paramPath={paramPath})", StepLogLevel.INFO);
+        _log.Info($"[{Name}] Compute(image={image.Width}x{image.Height}, paramPath={paramPath})");
         return SimComputeAsync(paramPath);
     }
 
     public Task<Dictionary<string, object>> ComputeAsync(string imagePath, string paramPath)
     {
-        _log.AppendLog($"[{Name}] Compute(imagePath={imagePath}, paramPath={paramPath})", StepLogLevel.INFO);
+        _log.Info($"[{Name}] Compute(imagePath={imagePath}, paramPath={paramPath})");
         if (File.Exists(imagePath))
         {
             using var mat = Cv2.ImRead(imagePath);
-            _log.AppendLog($"[{Name}] Loaded image {mat.Width}x{mat.Height} from {Path.GetFileName(imagePath)}", StepLogLevel.INFO);
+            _log.Info($"[{Name}] Loaded image {mat.Width}x{mat.Height} from {Path.GetFileName(imagePath)}");
         }
         return SimComputeAsync(paramPath);
     }
@@ -42,7 +42,7 @@ public class SimAlgorithmService : IAlgorithmService
 
     public Dictionary<string, object> Compute(ImageData image, string paramPath)
     {
-        _log.AppendLog($"[{Name}] Compute(image={image.Width}x{image.Height}, paramPath={paramPath})", StepLogLevel.INFO);
+        _log.Info($"[{Name}] Compute(image={image.Width}x{image.Height}, paramPath={paramPath})");
         return SimCompute(paramPath);
     }
 
@@ -55,7 +55,7 @@ public class SimAlgorithmService : IAlgorithmService
             { "radius", 50.0 },
             { "count", 5 }
         };
-        _log.AppendLog($"[{Name}] Computation complete: center=({result["centerX"]}, {result["centerY"]}), radius={result["radius"]}, count={result["count"]}", StepLogLevel.INFO);
+        _log.Info($"[{Name}] Computation complete: center=({result["centerX"]}, {result["centerY"]}), radius={result["radius"]}, count={result["count"]}");
         return result;
     }
 }
@@ -74,7 +74,7 @@ public class SaveImageAlgorithmService : IAlgorithmService
 
     public Task<Dictionary<string, object>> ComputeAsync(ImageData image, string paramPath)
     {
-        _log.AppendLog($"[SaveImage] Save image {image.Width}x{image.Height} to {paramPath}", StepLogLevel.INFO);
+        _log.Info($"[SaveImage] Save image {image.Width}x{image.Height} to {paramPath}");
         return Task.Run(() =>
         {
             var result = new Dictionary<string, object>();
@@ -90,13 +90,13 @@ public class SaveImageAlgorithmService : IAlgorithmService
                 Cv2.ImWrite(paramPath, mat);
                 result["success"] = true;
                 result["path"] = paramPath;
-                _log.AppendLog($"[SaveImage] Image saved to {paramPath}", StepLogLevel.INFO);
+                _log.Info($"[SaveImage] Image saved to {paramPath}");
             }
             catch (Exception ex)
             {
                 result["success"] = false;
                 result["error"] = ex.Message;
-                _log.AppendLog($"[SaveImage] Error: {ex.Message}", StepLogLevel.ERROR);
+                _log.Error($"[SaveImage] Error: {ex.Message}");
             }
             return result;
         });
@@ -104,7 +104,7 @@ public class SaveImageAlgorithmService : IAlgorithmService
 
     public Task<Dictionary<string, object>> ComputeAsync(string imagePath, string paramPath)
     {
-        _log.AppendLog($"[SaveImage] Load and save image from {imagePath} to {paramPath}", StepLogLevel.INFO);
+        _log.Info($"[SaveImage] Load and save image from {imagePath} to {paramPath}");
         return Task.Run(() =>
         {
             var result = new Dictionary<string, object>();
@@ -127,13 +127,13 @@ public class SaveImageAlgorithmService : IAlgorithmService
                 Cv2.ImWrite(paramPath, mat);
                 result["success"] = true;
                 result["path"] = paramPath;
-                _log.AppendLog($"[SaveImage] Image saved to {paramPath}", StepLogLevel.INFO);
+                _log.Info($"[SaveImage] Image saved to {paramPath}");
             }
             catch (Exception ex)
             {
                 result["success"] = false;
                 result["error"] = ex.Message;
-                _log.AppendLog($"[SaveImage] Error: {ex.Message}", StepLogLevel.ERROR);
+                _log.Error($"[SaveImage] Error: {ex.Message}");
             }
             return result;
         });
@@ -141,7 +141,7 @@ public class SaveImageAlgorithmService : IAlgorithmService
 
     public Dictionary<string, object> Compute(ImageData image, string paramPath)
     {
-        _log.AppendLog($"[SaveImage] Save image {image.Width}x{image.Height} to {paramPath}", StepLogLevel.INFO);
+        _log.Info($"[SaveImage] Save image {image.Width}x{image.Height} to {paramPath}");
         var result = new Dictionary<string, object>();
         try
         {
@@ -154,13 +154,13 @@ public class SaveImageAlgorithmService : IAlgorithmService
             Cv2.ImWrite(paramPath, mat);
             result["success"] = true;
             result["path"] = paramPath;
-            _log.AppendLog($"[SaveImage] Image saved to {paramPath}", StepLogLevel.INFO);
+            _log.Info($"[SaveImage] Image saved to {paramPath}");
         }
         catch (Exception ex)
         {
             result["success"] = false;
             result["error"] = ex.Message;
-            _log.AppendLog($"[SaveImage] Error: {ex.Message}", StepLogLevel.ERROR);
+            _log.Error($"[SaveImage] Error: {ex.Message}");
         }
         return result;
     }

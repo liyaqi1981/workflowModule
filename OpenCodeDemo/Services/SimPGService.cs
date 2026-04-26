@@ -14,31 +14,31 @@ public class SimPGService : IPGService
 
     public Task PowerOnAsync()
     {
-        _log.AppendLog($"[SimPG] PowerOn executed", StepLogLevel.INFO);
+        _log.Info($"[SimPG] PowerOn executed");
         return Task.CompletedTask;
     }
 
     public Task PowerOffAsync()
     {
-        _log.AppendLog($"[SimPG] PowerOff executed", StepLogLevel.INFO);
+        _log.Info($"[SimPG] PowerOff executed");
         return Task.CompletedTask;
     }
 
     public Task CutTopImageAsync()
     {
-        _log.AppendLog($"[SimPG] CutTopImage executed", StepLogLevel.INFO);
+        _log.Info($"[SimPG] CutTopImage executed");
         return Task.CompletedTask;
     }
 
     public Task CutBottomImageAsync()
     {
-        _log.AppendLog($"[SimPG] CutBottomImage executed", StepLogLevel.INFO);
+        _log.Info($"[SimPG] CutBottomImage executed");
         return Task.CompletedTask;
     }
 
     public Task CutImageByNameAsync(string imageName)
     {
-        _log.AppendLog($"[SimPG] CutImageByName({imageName}) executed", StepLogLevel.INFO);
+        _log.Info($"[SimPG] CutImageByName({imageName}) executed");
         return Task.CompletedTask;
     }
 }

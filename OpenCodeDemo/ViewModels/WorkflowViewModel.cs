@@ -325,7 +325,7 @@ public class WorkflowViewModel : BindableBase
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-        _logService.AppendLog($"添加步骤: {definition.Name}");
+        _logService.Info($"添加步骤: {definition.Name}");
     }
 
     private void RemoveStep()
@@ -341,7 +341,7 @@ public class WorkflowViewModel : BindableBase
             ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-            _logService.AppendLog($"删除步骤: {stepName}");
+            _logService.Info($"删除步骤: {stepName}");
         }
     }
 
@@ -365,7 +365,7 @@ public class WorkflowViewModel : BindableBase
         try
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
-                _logService.AppendLog("=== Workflow Execution Started ==="));
+                _logService.Info("=== Workflow Execution Started ==="));
             var totalStartTime = DateTime.Now;
 
             for (int i = 0; i < Steps.Count; i++)
@@ -391,17 +391,17 @@ public class WorkflowViewModel : BindableBase
                     if (result.Count > 0 && result[0])
                     {
                         step.Status = StepStatus.Success;
-                        _logService.AppendLog($"[OK] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
+                        _logService.Info($"[OK] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
                     }
                     else
                     {
                         step.Status = StepStatus.Error;
-                        _logService.AppendLog($"[NG] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
+                        _logService.Error($"[NG] Step {i + 1}: {step.Name} ({stepElapsed:F0}ms)");
                         var config = step.Config;
                         var continueOnError = config?.ContinueOnError ?? true;
                         if (!continueOnError)
                         {
-                            _logService.AppendLog("流程停止执行（出错后继续=False）");
+                            _logService.Warn("流程停止执行（出错后继续=False）");
                         }
                     }
                 });
@@ -419,8 +419,8 @@ public class WorkflowViewModel : BindableBase
             var errorCount = Steps.Count(s => s.Status == StepStatus.Error);
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                _logService.AppendLog($"\n=== Workflow Execution Completed ===");
-                _logService.AppendLog($"Total: {Steps.Count}, OK: {successCount}, NG: {errorCount}, Time: {totalElapsed:F0}ms");
+                _logService.Info($"\n=== Workflow Execution Completed ===");
+                _logService.Info($"Total: {Steps.Count}, OK: {successCount}, NG: {errorCount}, Time: {totalElapsed:F0}ms");
                 TotalExecutionTimeMs = totalElapsed;
                 WorkflowResult = errorCount > 0 ? StepStatus.Error : StepStatus.Success;
             });
@@ -443,7 +443,7 @@ public class WorkflowViewModel : BindableBase
             _hasUnsavedChanges = true;
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
-            _logService.AppendLog($"步骤向上移动: {SelectedStep.Name}");
+            _logService.Info($"步骤向上移动: {SelectedStep.Name}");
         }
     }
 
@@ -461,7 +461,7 @@ public class WorkflowViewModel : BindableBase
             _hasUnsavedChanges = true;
             ((DelegateCommand)MoveUpCommand).RaiseCanExecuteChanged();
             ((DelegateCommand)MoveDownCommand).RaiseCanExecuteChanged();
-            _logService.AppendLog($"步骤向下移动: {SelectedStep.Name}");
+            _logService.Info($"步骤向下移动: {SelectedStep.Name}");
         }
     }
 
@@ -479,7 +479,7 @@ public class WorkflowViewModel : BindableBase
     {
         if (string.IsNullOrWhiteSpace(WorkflowName))
         {
-            _logService.AppendLog("请先输入流程名称", StepLogLevel.WARNING);
+            _logService.Warn("请先输入流程名称");
             return;
         }
 
@@ -496,7 +496,7 @@ public class WorkflowViewModel : BindableBase
 
             if (result != System.Windows.MessageBoxResult.Yes)
             {
-                _logService.AppendLog("保存已取消");
+                _logService.Info("保存已取消");
                 return;
             }
         }
@@ -516,11 +516,11 @@ public class WorkflowViewModel : BindableBase
             SelectedSavedWorkflowName = WorkflowName;
             _hasUnsavedChanges = false;
             ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-            _logService.AppendLog($"流程已保存到数据库: {WorkflowName}");
+            _logService.Info($"流程已保存到数据库: {WorkflowName}");
         }
         catch (Exception ex)
         {
-            _logService.AppendLog($"保存失败: {ex.Message}", StepLogLevel.ERROR);
+            _logService.Error($"保存失败: {ex.Message}");
         }
     }
 
@@ -550,12 +550,12 @@ public class WorkflowViewModel : BindableBase
                 ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
                 ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
-                _logService.AppendLog($"已从数据库加载流程: {workflow.Name}");
+                _logService.Info($"已从数据库加载流程: {workflow.Name}");
             }
         }
         catch (Exception ex)
         {
-            _logService.AppendLog($"加载失败: {ex.Message}", StepLogLevel.ERROR);
+            _logService.Error($"加载失败: {ex.Message}");
         }
     }
 
@@ -572,11 +572,11 @@ public class WorkflowViewModel : BindableBase
             _workflowRepository.DeleteWorkflow(name);
             RefreshSavedWorkflowNames();
             SelectedSavedWorkflowName = string.Empty;
-            _logService.AppendLog($"已删除流程: {name}");
+            _logService.Info($"已删除流程: {name}");
         }
         catch (Exception ex)
         {
-            _logService.AppendLog($"删除失败: {ex.Message}", StepLogLevel.ERROR);
+            _logService.Error($"删除失败: {ex.Message}");
         }
     }
 
@@ -592,7 +592,7 @@ public class WorkflowViewModel : BindableBase
             var workflow = _workflowRepository.LoadWorkflow(SelectedSavedWorkflowName);
             if (workflow == null)
             {
-                _logService.AppendLog("导出失败: 无法加载流程", StepLogLevel.ERROR);
+                _logService.Error("导出失败: 无法加载流程");
                 return;
             }
 
@@ -622,12 +622,12 @@ public class WorkflowViewModel : BindableBase
 
                 var json = JsonSerializer.Serialize(workflowData, options);
                 System.IO.File.WriteAllText(dialog.FileName, json);
-                _logService.AppendLog($"流程已导出到: {dialog.FileName}");
+                _logService.Info($"流程已导出到: {dialog.FileName}");
             }
         }
         catch (Exception ex)
         {
-            _logService.AppendLog($"导出失败: {ex.Message}", StepLogLevel.ERROR);
+            _logService.Error($"导出失败: {ex.Message}");
         }
     }
 
@@ -663,12 +663,12 @@ public class WorkflowViewModel : BindableBase
                     _workflowRepository.SaveWorkflow(workflow);
                     RefreshSavedWorkflowNames();
                     SelectedSavedWorkflowName = workflow.Name;
-                    _logService.AppendLog($"流程已导入: {workflow.Name}");
+                    _logService.Info($"流程已导入: {workflow.Name}");
                 }
             }
             catch (Exception ex)
             {
-                _logService.AppendLog($"导入失败: {ex.Message}", StepLogLevel.ERROR);
+                _logService.Error($"导入失败: {ex.Message}");
             }
         }
     }
@@ -682,7 +682,7 @@ public class WorkflowViewModel : BindableBase
         SelectedStep = null;
         UpdateStepIndices();
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
-        _logService.AppendLog("已创建新流程");
+        _logService.Info("已创建新流程");
     }
 
     private void CopyWorkflow()
@@ -726,7 +726,7 @@ public class WorkflowViewModel : BindableBase
         ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
-        _logService.AppendLog($"已复制流程: {originalName} -> {newName}");
+        _logService.Info($"已复制流程: {originalName} -> {newName}");
     }
 
     private void ClearLog()
@@ -736,7 +736,7 @@ public class WorkflowViewModel : BindableBase
 
     private void SaveLog()
     {
-        _logService.AppendLog("保存日志");
+        _logService.Info("保存日志");
         _logService.SaveLog();
     }
 
