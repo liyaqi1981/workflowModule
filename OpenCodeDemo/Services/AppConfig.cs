@@ -1,11 +1,13 @@
 using System.IO;
-using System.Runtime.CompilerServices;
 
 namespace OpenCodeDemo.Services;
 
 public static class AppConfig
 {
-    private static readonly string ConfigFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app.ini");
+    private static readonly string ConfigDir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "OpenCodeDemo");
+    private static readonly string ConfigFilePath = Path.Combine(ConfigDir, "app.ini");
     private static readonly Dictionary<string, Dictionary<string, string>> _cache = new();
     private static bool _isLoaded = false;
 
@@ -18,7 +20,7 @@ public static class AppConfig
 
         if (!File.Exists(ConfigFilePath))
         {
-            Save();
+            EnsureConfigExists();
             _isLoaded = true;
             return;
         }
@@ -65,10 +67,37 @@ public static class AppConfig
         }
     }
 
+    private static void EnsureConfigExists()
+    {
+        try
+        {
+            if (!Directory.Exists(ConfigDir))
+            {
+                Directory.CreateDirectory(ConfigDir);
+            }
+
+            _cache["Log"] = new Dictionary<string, string>
+            {
+                { "FileName", LogFileName },
+                { "Path", LogPath }
+            };
+
+            Save();
+        }
+        catch
+        {
+        }
+    }
+
     public static void Save()
     {
         try
         {
+            if (!Directory.Exists(ConfigDir))
+            {
+                Directory.CreateDirectory(ConfigDir);
+            }
+
             _cache["Log"] = new Dictionary<string, string>
             {
                 { "FileName", LogFileName },

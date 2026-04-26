@@ -21,7 +21,6 @@
 
   <ItemGroup>
     <None Include="..\sdk\cvOled.dll" Link="cvOled.dll" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="app.ini" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
