@@ -1,7 +1,6 @@
-using Microsoft.Win32;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
-using System.Windows;
+using System.IO;
 
 namespace OpenCodeDemo.Services;
 
@@ -17,6 +16,9 @@ public class LogService : BindableBase, ILogService
     private readonly object _lock = new();
     private string _logMessages = string.Empty;
     private ObservableCollection<LogEntry> _logEntries = new();
+    private string _logFileName = "app.log";
+    private string _currentLogFilePath = string.Empty;
+    private string _currentLogDate = string.Empty;
 
     public string LogMessages
     {
@@ -28,6 +30,12 @@ public class LogService : BindableBase, ILogService
     {
         get => _logEntries;
         private set => SetProperty(ref _logEntries, value);
+    }
+
+    public string LogFileName
+    {
+        get => _logFileName;
+        set => SetProperty(ref _logFileName, value);
     }
 
     public void Debug(string message) => AppendLog(message, StepLogLevel.DEBUG);
@@ -50,7 +58,9 @@ public class LogService : BindableBase, ILogService
         lock (_lock)
         {
             var timestamp = entry.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff");
-            LogMessages += $"[{timestamp}] [{level}] {message}\n";
+            var logLine = $"[{timestamp}] [{level}] {message}\n";
+            LogMessages += logLine;
+            AppendToFile(logLine);
         }
 
         System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
@@ -60,6 +70,36 @@ public class LogService : BindableBase, ILogService
                 LogEntries.Add(entry);
             }
         });
+    }
+
+    private void AppendToFile(string logLine)
+    {
+        if (string.IsNullOrWhiteSpace(LogFileName))
+            return;
+
+        var today = DateTime.Now.ToString("yyyy-MM-dd");
+        var baseName = Path.GetFileNameWithoutExtension(LogFileName);
+        var extension = Path.GetExtension(LogFileName);
+        var newFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", $"{baseName}_{today}{extension}");
+
+        try
+        {
+            if (_currentLogFilePath != newFilePath)
+            {
+                _currentLogFilePath = newFilePath;
+                _currentLogDate = today;
+                var dir = Path.GetDirectoryName(newFilePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+            }
+
+            File.AppendAllText(_currentLogFilePath, logLine);
+        }
+        catch
+        {
+        }
     }
 
     public void ClearLog()
