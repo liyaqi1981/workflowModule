@@ -16,6 +16,7 @@ public interface ILogService : INotifyPropertyChanged
     string LogMessages { get; }
     ObservableCollection<LogEntry> LogEntries { get; }
     string LogFileName { get; set; }
+    string LogPath { get; set; }
     void Debug(string message);
     void Info(string message);
     void Warn(string message);

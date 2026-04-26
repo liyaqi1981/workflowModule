@@ -16,6 +16,8 @@ public partial class App : PrismApplication
 
     protected override void RegisterTypes(IContainerRegistry containerRegistry)
     {
+        AppConfig.Load();
+
         var log = new LogService();
         var registry = new ServiceRegistry(log);
         var imageStore = new ImageDataStore();

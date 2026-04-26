@@ -16,7 +16,6 @@ public class LogService : BindableBase, ILogService
     private readonly object _lock = new();
     private string _logMessages = string.Empty;
     private ObservableCollection<LogEntry> _logEntries = new();
-    private string _logFileName = "app.log";
     private string _currentLogFilePath = string.Empty;
     private string _currentLogDate = string.Empty;
 
@@ -34,8 +33,33 @@ public class LogService : BindableBase, ILogService
 
     public string LogFileName
     {
-        get => _logFileName;
-        set => SetProperty(ref _logFileName, value);
+        get => AppConfig.LogFileName;
+        set
+        {
+            AppConfig.LogFileName = value;
+            AppConfig.Save();
+            ResetLogFile();
+        }
+    }
+
+    public string LogPath
+    {
+        get => AppConfig.LogPath;
+        set
+        {
+            AppConfig.LogPath = value;
+            AppConfig.Save();
+            ResetLogFile();
+        }
+    }
+
+    private void ResetLogFile()
+    {
+        lock (_lock)
+        {
+            _currentLogFilePath = string.Empty;
+            _currentLogDate = string.Empty;
+        }
     }
 
     public void Debug(string message) => AppendLog(message, StepLogLevel.DEBUG);
@@ -74,13 +98,14 @@ public class LogService : BindableBase, ILogService
 
     private void AppendToFile(string logLine)
     {
-        if (string.IsNullOrWhiteSpace(LogFileName))
+        var fileName = AppConfig.LogFileName;
+        if (string.IsNullOrWhiteSpace(fileName))
             return;
 
         var today = DateTime.Now.ToString("yyyy-MM-dd");
-        var baseName = Path.GetFileNameWithoutExtension(LogFileName);
-        var extension = Path.GetExtension(LogFileName);
-        var newFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", $"{baseName}_{today}{extension}");
+        var baseName = Path.GetFileNameWithoutExtension(fileName);
+        var extension = Path.GetExtension(fileName);
+        var newFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AppConfig.LogPath, $"{baseName}_{today}{extension}");
 
         try
         {
