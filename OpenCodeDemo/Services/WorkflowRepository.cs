@@ -1,7 +1,7 @@
-using SqlSugar;
+using Microsoft.Data.Sqlite;
 using OpenCodeDemo.Steps.Models;
+using SqlSugar;
 using System.IO;
-using System.Text.Json;
 
 namespace OpenCodeDemo.Services;
 
@@ -34,26 +34,52 @@ public interface IWorkflowRepository
     Workflow? LoadWorkflow(string name);
     void SaveWorkflow(Workflow workflow);
     void DeleteWorkflow(string name);
+    bool WorkflowExists(string name);
+}
+
+[SugarTable("Workflows")]
+public class WorkflowRecord
+{
+    [SugarColumn(ColumnName = "Id", IsPrimaryKey = true)]
+    public string Id { get; set; } = string.Empty;
+
+    [SugarColumn(ColumnName = "Name", IsNullable = false)]
+    public string Name { get; set; } = string.Empty;
+
+    [SugarColumn(ColumnName = "Description")]
+    public string? Description { get; set; }
+
+    [SugarColumn(ColumnName = "StepsJson", ColumnDataType = "text")]
+    public string StepsJson { get; set; } = "[]";
+
+    [SugarColumn(ColumnName = "CreatedAt")]
+    public DateTime CreatedAt { get; set; }
+
+    [SugarColumn(ColumnName = "UpdatedAt")]
+    public DateTime UpdatedAt { get; set; }
 }
 
 public class WorkflowRepository : IWorkflowRepository
 {
-    private readonly SqlSugarClient _db;
+    private readonly ISqlSugarClient _db;
 
     public WorkflowRepository()
     {
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "OpenCodeDemo");
-        Directory.CreateDirectory(appDataPath);
-        var dbPath = Path.Combine(appDataPath, "workflows.db");
+        var dbType = AppConfig.DbType.ToLower() switch
+        {
+            "mysql" => DbType.MySql,
+            _ => DbType.Sqlite
+        };
+
+        var connectionString = string.IsNullOrWhiteSpace(AppConfig.DbConnectionString)
+            ? AppConfig.GetDefaultSqliteConnectionString()
+            : AppConfig.DbConnectionString;
 
         _db = new SqlSugarClient(new ConnectionConfig
         {
-            ConnectionString = $"Data Source={dbPath}",
-            DbType = DbType.Sqlite,
-            IsAutoCloseConnection = true,
-            InitKeyType = InitKeyType.Attribute
+            ConnectionString = connectionString,
+            DbType = dbType,
+            IsAutoCloseConnection = true
         });
 
         Initialize();
@@ -61,73 +87,118 @@ public class WorkflowRepository : IWorkflowRepository
 
     public void Initialize()
     {
-        _db.CodeFirst.InitTables<WorkflowEntity>();
-    }
-
-    public List<string> GetAllWorkflowNames()
-    {
-        return _db.Queryable<WorkflowEntity>()
+        _db.CodeFirst.InitTables<WorkflowRecord>();
+        connection.Open();
+        var command = connection.CreateCommand();
+        command.CommandText = @"
+            CREATE TABLE IF NOT EXISTS Workflows (
+        return _db.Queryable<WorkflowRecord>()
             .OrderByDescending(w => w.UpdatedAt)
             .Select(w => w.Name)
             .ToList();
-    }
-
-    public Workflow? LoadWorkflow(string name)
-    {
-        var entity = _db.Queryable<WorkflowEntity>()
+                CreatedAt TEXT NOT NULL,
+                UpdatedAt TEXT NOT NULL
+            )";
+        command.ExecuteNonQuery();
+        var record = _db.Queryable<WorkflowRecord>()
             .Where(w => w.Name == name)
             .First();
 
-        if (entity == null)
-            return null;
+        if (record == null) return null;
 
-        var workflow = new Workflow { Name = name };
-        var stepsData = JsonSerializer.Deserialize<WorkflowStepsDto>(entity.StepsJson);
-        if (stepsData != null)
+        var workflow = new Workflow
         {
-            workflow.Id = stepsData.Id ?? workflow.Id;
-            workflow.Description = stepsData.Description ?? "";
-            workflow.Steps = stepsData.Steps ?? new List<WorkflowStep>();
+            Id = record.Id,
+            Name = record.Name,
+            Description = record.Description ?? ""
+        };
+        var names = new List<string>();
+        try
+        {
+            var stepsData = System.Text.Json.JsonSerializer.Deserialize<WorkflowStepsDto>(record.StepsJson);
+            if (stepsData != null)
+            {
+                workflow.Description = stepsData.Description ?? workflow.Description;
+                workflow.Steps = stepsData.Steps ?? new List<WorkflowStep>();
+            }
         }
-        return workflow;
-    }
-
-    public void SaveWorkflow(Workflow workflow)
-    {
-        var existing = _db.Queryable<WorkflowEntity>()
-            .Where(w => w.Name == workflow.Name)
-            .First();
-
-        var entity = new WorkflowEntity
+        catch
         {
-            Id = existing?.Id ?? workflow.Id,
+        }
+
+    public Workflow? LoadWorkflow(string name)
+    {
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+        var command = connection.CreateCommand();
+        var stepsDto = new WorkflowStepsDto
+        {
+            Id = workflow.Id,
+            Description = workflow.Description,
+            Steps = workflow.Steps
+    public void SaveWorkflow(Workflow workflow)
+
+        var record = new WorkflowRecord
+        {
+            Id = workflow.Id,
             Name = workflow.Name,
             Description = workflow.Description,
-            StepsJson = JsonSerializer.Serialize(new WorkflowStepsDto
-            {
-                Id = workflow.Id,
-                Description = workflow.Description,
-                Steps = workflow.Steps
-            }),
-            CreatedAt = existing?.CreatedAt ?? DateTime.Now,
+            StepsJson = System.Text.Json.JsonSerializer.Serialize(stepsDto),
+            CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now
         };
 
+        var existing = _db.Queryable<WorkflowRecord>()
+            .Where(w => w.Name == workflow.Name)
+            .First();
+
         if (existing != null)
         {
-            _db.Updateable(entity).ExecuteCommand();
+            record.CreatedAt = existing.CreatedAt;
+            _db.Updateable(record).ExecuteCommand();
         }
         else
         {
-            _db.Insertable(entity).ExecuteCommand();
+            _db.Insertable(record).ExecuteCommand();
         }
+    }
+
+    public bool WorkflowExists(string name)
+    {
+        return _db.Queryable<WorkflowRecord>()
+            .Where(w => w.Name == name)
+            .Any();
+        command.CommandText = @"
+            INSERT INTO Workflows (Id, Name, Description, StepsJson, CreatedAt, UpdatedAt)
+            VALUES (@id, @name, @description, @stepsJson, @createdAt, @updatedAt)
+            ON CONFLICT(Name) DO UPDATE SET
+        _db.Deleteable<WorkflowRecord>()
+            .Where(w => w.Name == name)
+            .ExecuteCommand();
+                UpdatedAt = @updatedAt";
+        command.Parameters.AddWithValue("@id", workflow.Id);
+        command.Parameters.AddWithValue("@name", workflow.Name);
+        command.Parameters.AddWithValue("@description", workflow.Description ?? "");
+        var stepsDto = new WorkflowStepsDto
+        {
+            Id = workflow.Id,
+            Description = workflow.Description,
+            Steps = workflow.Steps
+        };
+        command.Parameters.AddWithValue("@stepsJson", JsonSerializer.Serialize(stepsDto));
+        command.Parameters.AddWithValue("@createdAt", DateTime.Now.ToString("O"));
+        command.Parameters.AddWithValue("@updatedAt", DateTime.Now.ToString("O"));
+        command.ExecuteNonQuery();
     }
 
     public void DeleteWorkflow(string name)
     {
-        _db.Deleteable<WorkflowEntity>()
-            .Where(w => w.Name == name)
-            .ExecuteCommand();
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+        var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM Workflows WHERE Name = @name";
+        command.Parameters.AddWithValue("@name", name);
+        command.ExecuteNonQuery();
     }
 
     private class WorkflowStepsDto

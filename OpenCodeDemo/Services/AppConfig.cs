@@ -13,6 +13,9 @@ public static class AppConfig
 
     public static string LogFileName { get; set; } = "app.log";
     public static string LogPath { get; set; } = "logs";
+    public static string DbType { get; set; } = "sqlite";
+    public static string DbConnectionString { get; set; } = "";
+    public static string DbFilePath { get; set; } = "workflows.db";
 
     public static void Load()
     {
@@ -59,6 +62,16 @@ public static class AppConfig
                     LogPath = path;
             }
 
+            if (_cache.TryGetValue("Database", out var dbSection))
+            {
+                if (dbSection.TryGetValue("Type", out var dbType))
+                    DbType = dbType;
+                if (dbSection.TryGetValue("ConnectionString", out var connStr))
+                    DbConnectionString = connStr;
+                if (dbSection.TryGetValue("FilePath", out var filePath))
+                    DbFilePath = filePath;
+            }
+
             _isLoaded = true;
         }
         catch
@@ -82,6 +95,13 @@ public static class AppConfig
                 { "Path", LogPath }
             };
 
+            _cache["Database"] = new Dictionary<string, string>
+            {
+                { "Type", DbType },
+                { "ConnectionString", DbConnectionString },
+                { "FilePath", DbFilePath }
+            };
+
             Save();
         }
         catch
@@ -102,6 +122,13 @@ public static class AppConfig
             {
                 { "FileName", LogFileName },
                 { "Path", LogPath }
+            };
+
+            _cache["Database"] = new Dictionary<string, string>
+            {
+                { "Type", DbType },
+                { "ConnectionString", DbConnectionString },
+                { "FilePath", DbFilePath }
             };
 
             var lines = new List<string>();
@@ -139,5 +166,15 @@ public static class AppConfig
 
         var logDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LogPath));
         return Path.Combine(logDir, fileName);
+    }
+
+    public static string GetDefaultSqliteConnectionString()
+    {
+        var appDataPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "OpenCodeDemo");
+        Directory.CreateDirectory(appDataPath);
+        var dbPath = Path.Combine(appDataPath, DbFilePath);
+        return $"Data Source={dbPath}";
     }
 }
