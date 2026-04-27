@@ -1,3 +1,5 @@
+using cvColorVision;
+
 namespace OpenCodeDemo.Services;
 
 public interface IServiceRegistry
@@ -30,6 +32,9 @@ public class ServiceRegistry : IServiceRegistry
 
         _cameraServices["SimCamera-V1"] = new SimCameraService(_log, "SimCamera-V1");
         _cameraServices["SimCamera-V2"] = new SimCameraService(_log, "SimCamera-V2");
+        _cameraServices["Camera-CV_Q"] = new CameraService(_log, "Camera-CV_Q", CameraModel.QHY_USB, CameraMode.CV_MODE);
+        _cameraServices["Camera-CV_BV"] = new CameraService(_log, "Camera-CV_BV", CameraModel.QHY_USB, CameraMode.BV_MODE);
+        _cameraServices["Camera-CV_LV"] = new CameraService(_log, "Camera-CV_LV", CameraModel.QHY_USB, CameraMode.LV_MODE);
 
         _algorithmServices["BlobDetect"] = new SimAlgorithmService(_log, "BlobDetect", "Blob detection algorithm");
         _algorithmServices["EdgeMatch"] = new SimAlgorithmService(_log, "EdgeMatch", "Edge matching algorithm");
