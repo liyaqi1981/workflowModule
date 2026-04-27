@@ -210,9 +210,12 @@ public class ServiceRegistryTests
     {
         var models = _registry.GetAvailableCameraModels();
 
-        models.Should().HaveCount(2);
+        models.Should().HaveCount(5);
         models.Should().Contain("SimCamera-V1");
         models.Should().Contain("SimCamera-V2");
+        models.Should().Contain("Camera-CV_Q");
+        models.Should().Contain("Camera-CV_BV");
+        models.Should().Contain("Camera-CV_LV");
     }
 
     [Fact]
