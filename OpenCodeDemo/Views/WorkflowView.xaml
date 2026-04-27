@@ -8,7 +8,7 @@
              xmlns:converters="clr-namespace:OpenCodeDemo.Converters"
              xmlns:models="clr-namespace:OpenCodeDemo.Steps.Models"
              mc:Ignorable="d"
-             d:DesignHeight="600" d:DesignWidth="900">
+             d:DesignHeight="650" d:DesignWidth="1050">
     <UserControl.Resources>
         <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
@@ -19,132 +19,305 @@
         <converters:StepStatusToVisibilityConverter x:Key="StepStatusToVisibilityConverter"/>
         <converters:DoubleToVisibilityConverter x:Key="DoubleToVisibilityConverter"/>
 
+        <!-- Card Style -->
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource RegionBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="15"/>
+        </Style>
+
+        <!-- Primary Button Style -->
+        <Style x:Key="ButtonPrimary" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Success Button Style -->
+        <Style x:Key="ButtonSuccess" TargetType="Button">
+            <Setter Property="Background" Value="#52c41a"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Danger Button Style -->
+        <Style x:Key="ButtonDanger" TargetType="Button">
+            <Setter Property="Background" Value="#ff4d4f"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Warning Button Style -->
+        <Style x:Key="ButtonWarning" TargetType="Button">
+            <Setter Property="Background" Value="#faad14"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <DataTemplate x:Key="StepItemTemplate">
-            <StackPanel Orientation="Horizontal">
-                <Border Width="30" Height="20" Margin="0,0,5,0" CornerRadius="3"
+            <StackPanel Orientation="Horizontal" Margin="2">
+                <Border Width="28" Height="20" Margin="0,0,8,0" CornerRadius="4"
                         Background="{Binding Status, Converter={StaticResource StepStatusToColorConverter}}"
                         VerticalAlignment="Center" HorizontalAlignment="Center">
                     <TextBlock Text="{Binding Status, Converter={StaticResource StepStatusToTextConverter}}"
-                               Foreground="White" FontWeight="Bold" FontSize="10"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2"/>
+                               Foreground="White" FontWeight="Bold" FontSize="9"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
-                <TextBlock Text=" (" VerticalAlignment="Center" Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
-                <TextBlock Text="{Binding ExecutionTimeMs, StringFormat={}{0:F0}ms}" VerticalAlignment="Center"
+                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" FontSize="13"/>
+                <TextBlock Text=" (" VerticalAlignment="Center" FontSize="12"
                            Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
-                <TextBlock Text=")" VerticalAlignment="Center" Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <TextBlock Text="{Binding ExecutionTimeMs, StringFormat={}{0:F0}ms}" VerticalAlignment="Center" FontSize="12"
+                           Foreground="#999"
+                           Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <TextBlock Text=")" VerticalAlignment="Center" FontSize="12"
+                           Visibility="{Binding ExecutionTimeMs, Converter={StaticResource NullToVisibilityConverter}}"/>
             </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
-    <Grid Margin="10">
+
+    <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="150"/>
+            <RowDefinition Height="160"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="300"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-<StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,5">
-            <WrapPanel Margin="0,0,0,5">
-                <TextBlock Text="流程列表:" VerticalAlignment="Center" Margin="0,0,5,0" Width="50"/>
-                <ComboBox ItemsSource="{Binding SavedWorkflowNames}" SelectedItem="{Binding SelectedSavedWorkflowName}" Width="150" Height="25" Margin="0,0,5,0"/>
-                <Button Content="新增" Command="{Binding NewWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="复制" Command="{Binding CopyWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="保存" Command="{Binding SaveWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="删除" Command="{Binding DeleteWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="导出" Command="{Binding ExportWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="导入" Command="{Binding ImportWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="执行" Command="{Binding ExecuteWorkflowCommand}" Width="50" Margin="0,0,5,0" Padding="2" IsEnabled="{Binding IsExecuting, Converter={StaticResource InverseBoolConverter}}"/>
-            </WrapPanel>
-            <Grid Margin="0,0,0,5">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="55"/>
-                    <ColumnDefinition Width="155"/>
-                    <ColumnDefinition Width="55"/>
-                    <ColumnDefinition Width="200"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="名称:" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding WorkflowName}" VerticalAlignment="Center" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Grid.Column="2" Text="描述:" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3" Text="{Binding WorkflowDescription}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            </Grid>
-            <WrapPanel>
-                <TextBlock Text="步骤:" VerticalAlignment="Center" Margin="0,0,5,0" Width="50"/>
-                <ComboBox ItemsSource="{Binding AvailableSteps}" DisplayMemberPath="Name" Width="150" Margin="0,0,5,0"
-                          x:Name="StepTypeComboBox"/>
-                <Button Content="添加" Command="{Binding AddStepCommand}" CommandParameter="{Binding SelectedItem, ElementName=StepTypeComboBox}" Width="50" Margin="0,0,5,0" Padding="2"/>
-                <Button Content="删除" Command="{Binding RemoveStepCommand}" Width="50" Margin="0,0,5,0" Padding="2"/>
-            </WrapPanel>
-        </StackPanel>
+        <!-- Header Section -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+            <StackPanel>
+                <!-- Workflow Selection Row -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="流程列表:" VerticalAlignment="Center" FontWeight="Medium" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding SavedWorkflowNames}"
+                              SelectedItem="{Binding SelectedSavedWorkflowName}"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0,0,0">
+                        <Button Content="新增" Command="{Binding NewWorkflowCommand}"
+                                Style="{StaticResource ButtonPrimary}" Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="复制" Command="{Binding CopyWorkflowCommand}"
+                                Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="保存" Command="{Binding SaveWorkflowCommand}"
+                                Style="{StaticResource ButtonSuccess}" Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="删除" Command="{Binding DeleteWorkflowCommand}"
+                                Style="{StaticResource ButtonDanger}" Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="导出" Command="{Binding ExportWorkflowCommand}"
+                                Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="导入" Command="{Binding ImportWorkflowCommand}"
+                                Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="执行" Command="{Binding ExecuteWorkflowCommand}"
+                                Style="{StaticResource ButtonWarning}" Padding="15,5"
+                                IsEnabled="{Binding IsExecuting, Converter={StaticResource InverseBoolConverter}}"/>
+                    </StackPanel>
+                </Grid>
 
-        <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,5,5">
-            <GroupBox Header="步骤列表">
+                <!-- Workflow Info Row -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="名称:" VerticalAlignment="Center" FontWeight="Medium"/>
+                    <TextBlock Grid.Column="1" Text="{Binding WorkflowName}" VerticalAlignment="Center"
+                               FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource PrimaryBrush}"/>
+                    <TextBlock Grid.Column="2" Text="描述:" VerticalAlignment="Center" FontWeight="Medium"/>
+                    <TextBlock Grid.Column="3" Text="{Binding WorkflowDescription}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Foreground="#666"/>
+                </Grid>
+
+                <!-- Step Addition Row -->
                 <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="添加步骤:" VerticalAlignment="Center" FontWeight="Medium"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding AvailableSteps}" DisplayMemberPath="Name"
+                              x:Name="StepTypeComboBox"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="10,0,0,0">
+                        <Button Content="添加" Command="{Binding AddStepCommand}"
+                                CommandParameter="{Binding SelectedItem, ElementName=StepTypeComboBox}"
+                                Style="{StaticResource ButtonPrimary}" Padding="15,5" Margin="0,0,5,0"/>
+                        <Button Content="删除选中" Command="{Binding RemoveStepCommand}"
+                                Style="{StaticResource ButtonDanger}" Padding="15,5"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Step List Panel -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,10,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="步骤列表" FontWeight="Bold" FontSize="14"
+                           Margin="0,0,0,10" VerticalAlignment="Center"/>
+
+                <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,5,0">
-                        <Button Content="▲" Command="{Binding MoveUpCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
-                        <Button Content="▼" Command="{Binding MoveDownCommand}" Width="20" Height="25" FontSize="10" Padding="0"/>
+                    <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <Button Content="▲" Command="{Binding MoveUpCommand}" Width="28" Height="28"
+                                FontSize="12" Padding="0" Margin="0,0,0,5"/>
+                        <Button Content="▼" Command="{Binding MoveDownCommand}" Width="28" Height="28"
+                                FontSize="12" Padding="0"/>
                     </StackPanel>
 
-                    <ListBox Grid.Column="1" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
-                             ItemTemplate="{StaticResource StepItemTemplate}" Margin="5"
-                             AllowDrop="True" PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
+                    <ListBox Grid.Column="1" ItemsSource="{Binding Steps}"
+                             SelectedItem="{Binding SelectedStep}"
+                             ItemTemplate="{StaticResource StepItemTemplate}"
+                             Background="Transparent" BorderThickness="0"
+                             AllowDrop="True"
+                             PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
                              PreviewMouseMove="ListBox_PreviewMouseMove" Drop="ListBox_Drop">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
-                                <Setter Property="Padding" Value="5"/>
+                                <Setter Property="Padding" Value="8"/>
+                                <Setter Property="Margin" Value="0,2"/>
                                 <Setter Property="AllowDrop" Value="True"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
                             </Style>
                         </ListBox.ItemContainerStyle>
                     </ListBox>
                 </Grid>
-            </GroupBox>
-        </Grid>
+            </Grid>
+        </Border>
 
-        <Grid Grid.Row="1" Grid.Column="1" Margin="5,0,0,5">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5" HorizontalAlignment="Right">
-                <Border Background="{Binding WorkflowResult, Converter={StaticResource StepStatusToColorConverter}}" Width="50" Height="25" CornerRadius="3" Margin="0,0,5,0"
-                        Visibility="{Binding WorkflowResult, Converter={StaticResource StepStatusToVisibilityConverter}}">
-                    <TextBlock Text="{Binding WorkflowResult, Converter={StaticResource StepStatusToTextConverter}}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <TextBlock Text="{Binding TotalExecutionTimeMs, StringFormat=总时间: {0:F0}ms}" VerticalAlignment="Center" FontWeight="Bold"
-                           Visibility="{Binding TotalExecutionTimeMs, Converter={StaticResource DoubleToVisibilityConverter}}"/>
+        <!-- Step Config Panel -->
+        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Border Background="{Binding WorkflowResult, Converter={StaticResource StepStatusToColorConverter}}"
+                            Width="60" Height="28" CornerRadius="4" Margin="0,0,10,0"
+                            Visibility="{Binding WorkflowResult, Converter={StaticResource StepStatusToVisibilityConverter}}">
+                        <TextBlock Text="{Binding WorkflowResult, Converter={StaticResource StepStatusToTextConverter}}"
+                                   Foreground="White" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding TotalExecutionTimeMs, StringFormat=总耗时: {0:F0}ms}"
+                               VerticalAlignment="Center" FontWeight="Bold"
+                               FontSize="14"
+                               Visibility="{Binding TotalExecutionTimeMs, Converter={StaticResource DoubleToVisibilityConverter}}"/>
+                </StackPanel>
+
+                <GroupBox Grid.Row="1" Header="步骤参数配置" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="5">
+                        <local:DynamicPropertyPanel Config="{Binding SelectedConfig}"/>
+                    </ScrollViewer>
+                </GroupBox>
+            </Grid>
+        </Border>
+
+        <!-- Log Header -->
+        <Grid Grid.Row="2" Grid.ColumnSpan="2" Margin="0,5,0,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="执行日志" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="清空" Command="{Binding ClearLogCommand}" Padding="10,3" Margin="0,0,5,0"/>
+                <Button Content="保存" Command="{Binding SaveLogCommand}" Padding="10,3"/>
             </StackPanel>
-            <GroupBox Grid.Row="1" Header="步骤参数">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
-                    <local:DynamicPropertyPanel Config="{Binding SelectedConfig}"/>
-                </ScrollViewer>
-            </GroupBox>
         </Grid>
 
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="执行日志:" Margin="0,5,0,5"/>
-        <ListBox Grid.Row="3" Grid.ColumnSpan="2" ItemsSource="{Binding LogService.LogEntries}" Margin="0,0,0,0"
-                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                 x:Name="LogListBox">
-            <ListBox.ContextMenu>
-                <ContextMenu>
-                    <MenuItem Header="清除日志" Command="{Binding ClearLogCommand}"/>
-                    <MenuItem Header="保存日志" Command="{Binding SaveLogCommand}"/>
-                </ContextMenu>
-            </ListBox.ContextMenu>
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock Text="{Binding Message}" Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"
-                               FontFamily="Consolas" TextWrapping="Wrap"/>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <!-- Log Panel -->
+        <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource CardBorder}" Padding="5">
+            <ListBox ItemsSource="{Binding LogService.LogEntries}"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     Background="Transparent" BorderThickness="0"
+                     x:Name="LogListBox">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Message}"
+                                   Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"
+                                   FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Margin="2"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
     </Grid>
 </UserControl>
