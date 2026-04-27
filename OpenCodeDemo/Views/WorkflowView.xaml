@@ -180,6 +180,7 @@
                         <ColumnDefinition Width="200"/>
                         <ColumnDefinition Width="60"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="名称:" VerticalAlignment="Center" FontWeight="Medium"/>
                     <TextBlock Grid.Column="1" Text="{Binding WorkflowName}" VerticalAlignment="Center"
@@ -188,6 +189,19 @@
                     <TextBlock Grid.Column="2" Text="描述:" VerticalAlignment="Center" FontWeight="Medium"/>
                     <TextBlock Grid.Column="3" Text="{Binding WorkflowDescription}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Foreground="#666"/>
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" Height="28">
+                        <Border Background="{Binding WorkflowResult, Converter={StaticResource StepStatusToColorConverter}}"
+                                Width="50" Height="28" CornerRadius="4" Margin="0,0,10,0"
+                                Visibility="{Binding WorkflowResult, Converter={StaticResource StepStatusToVisibilityConverter}}">
+                            <TextBlock Text="{Binding WorkflowResult, Converter={StaticResource StepStatusToTextConverter}}"
+                                       Foreground="White" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding TotalExecutionTimeMs, StringFormat=耗时: {0:F0}ms}"
+                                   VerticalAlignment="Center" FontWeight="Bold"
+                                   FontSize="14" Width="100" TextAlignment="Right"
+                                   Visibility="{Binding TotalExecutionTimeMs, Converter={StaticResource DoubleToVisibilityConverter}}"/>
+                    </StackPanel>
                 </Grid>
 
                 <!-- Step Addition Row -->
@@ -268,21 +282,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                    <Border Background="{Binding WorkflowResult, Converter={StaticResource StepStatusToColorConverter}}"
-                            Width="60" Height="28" CornerRadius="4" Margin="0,0,10,0"
-                            Visibility="{Binding WorkflowResult, Converter={StaticResource StepStatusToVisibilityConverter}}">
-                        <TextBlock Text="{Binding WorkflowResult, Converter={StaticResource StepStatusToTextConverter}}"
-                                   Foreground="White" FontWeight="Bold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock Text="{Binding TotalExecutionTimeMs, StringFormat=总耗时: {0:F0}ms}"
-                               VerticalAlignment="Center" FontWeight="Bold"
-                               FontSize="14"
-                               Visibility="{Binding TotalExecutionTimeMs, Converter={StaticResource DoubleToVisibilityConverter}}"/>
-                </StackPanel>
-
-                <GroupBox Grid.Row="1" Header="步骤参数配置" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                <GroupBox Grid.Row="0" Header="步骤参数配置" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="5">
                         <local:DynamicPropertyPanel Config="{Binding SelectedConfig}"/>
                     </ScrollViewer>
