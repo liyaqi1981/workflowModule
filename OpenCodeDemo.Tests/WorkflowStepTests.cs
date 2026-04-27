@@ -14,6 +14,7 @@ public class WorkflowStepTests
         step1.Id.Should().NotBe(step2.Id);
     }
 
+
     [Fact]
     public void WorkflowStep_Parameters_CanBeModified()
     {
