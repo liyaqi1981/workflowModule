@@ -1,6 +1,6 @@
-using SqlSugar;
+using MySqlConnector;
 using OpenCodeDemo.Steps.Models;
-using System.IO;
+using SqlSugar;
 
 namespace OpenCodeDemo.Services;
 
@@ -42,24 +42,70 @@ public class WorkflowRepository : IWorkflowRepository
 
     public WorkflowRepository()
     {
-        var dbType = AppConfig.DbType.ToLower() switch
+        try
         {
-            "mysql" => DbType.MySql,
-            _ => DbType.Sqlite
-        };
+            var dbType = AppConfig.DbType.ToLower() switch
+            {
+                "mysql" => DbType.MySql,
+                _ => DbType.Sqlite
+            };
 
-        var connectionString = string.IsNullOrWhiteSpace(AppConfig.DbConnectionString)
-            ? AppConfig.GetDefaultSqliteConnectionString()
-            : AppConfig.DbConnectionString;
+            var connectionString = AppConfig.DbConnectionString;
+            var isMySql = dbType == DbType.MySql;
 
-        _db = new SqlSugarClient(new ConnectionConfig
+            if (isMySql && !string.IsNullOrWhiteSpace(connectionString))
+            {
+                var builder = new MySqlConnectionStringBuilder(connectionString)
+                {
+                    Port = (uint)AppConfig.DbPort
+                };
+                connectionString = builder.ConnectionString;
+
+                CreateMySqlDatabaseIfNotExists(connectionString);
+
+                _db = new SqlSugarClient(new ConnectionConfig
+                {
+                    ConnectionString = connectionString,
+                    DbType = dbType,
+                    IsAutoCloseConnection = true
+                });
+            }
+            else
+            {
+                var sqliteConnStr = string.IsNullOrWhiteSpace(connectionString)
+                    ? AppConfig.GetDefaultSqliteConnectionString()
+                    : connectionString;
+
+                _db = new SqlSugarClient(new ConnectionConfig
+                {
+                    ConnectionString = sqliteConnStr,
+                    DbType = DbType.Sqlite,
+                    IsAutoCloseConnection = true
+                });
+            }
+
+            Initialize();
+        }
+        catch (Exception ex)
         {
-            ConnectionString = connectionString,
-            DbType = dbType,
-            IsAutoCloseConnection = true
-        });
+            throw new InvalidOperationException($"数据库连接失败: {ex.Message}", ex);
+        }
+    }
 
-        Initialize();
+    private void CreateMySqlDatabaseIfNotExists(string connectionString)
+    {
+        var builder = new MySqlConnectionStringBuilder(connectionString);
+        var dbName = builder.Database;
+
+        if (string.IsNullOrWhiteSpace(dbName))
+            return;
+
+        builder.Database = "";
+        using var conn = new MySqlConnection(builder.ConnectionString);
+        conn.Open();
+
+        var cmd = new MySqlCommand($"CREATE DATABASE IF NOT EXISTS `{dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;", conn);
+        cmd.ExecuteNonQuery();
     }
 
     public void Initialize()

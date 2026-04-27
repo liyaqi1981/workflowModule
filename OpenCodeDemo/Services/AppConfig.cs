@@ -16,6 +16,7 @@ public static class AppConfig
     public static string DbType { get; set; } = "sqlite";
     public static string DbConnectionString { get; set; } = "";
     public static string DbFilePath { get; set; } = "workflows.db";
+    public static int DbPort { get; set; } = 3306;
 
     public static void Load()
     {
@@ -70,6 +71,8 @@ public static class AppConfig
                     DbConnectionString = connStr;
                 if (dbSection.TryGetValue("FilePath", out var filePath))
                     DbFilePath = filePath;
+                if (dbSection.TryGetValue("Port", out var portStr) && int.TryParse(portStr, out var port))
+                    DbPort = port;
             }
 
             _isLoaded = true;
@@ -99,7 +102,8 @@ public static class AppConfig
             {
                 { "Type", DbType },
                 { "ConnectionString", DbConnectionString },
-                { "FilePath", DbFilePath }
+                { "FilePath", DbFilePath },
+                { "Port", DbPort.ToString() }
             };
 
             Save();
@@ -128,7 +132,8 @@ public static class AppConfig
             {
                 { "Type", DbType },
                 { "ConnectionString", DbConnectionString },
-                { "FilePath", DbFilePath }
+                { "FilePath", DbFilePath },
+                { "Port", DbPort.ToString() }
             };
 
             var lines = new List<string>();
