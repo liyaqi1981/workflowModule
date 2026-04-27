@@ -21,9 +21,11 @@ public class WorkflowViewModelTests
     private WorkflowViewModel CreateViewModel()
     {
         var log = new LogService();
+        var memoryAppender = new MemoryAppender();
+        log.AddAppender(memoryAppender);
         var registry = new ServiceRegistry(log);
         ServiceLocator.Initialize(registry, log);
-        return new WorkflowViewModel(new WorkflowService(), log, new WorkflowRepository(), new MockWorkflowDialogService());
+        return new WorkflowViewModel(new WorkflowService(), log, new WorkflowRepository(), new MockWorkflowDialogService(), memoryAppender);
     }
 
     [Fact]

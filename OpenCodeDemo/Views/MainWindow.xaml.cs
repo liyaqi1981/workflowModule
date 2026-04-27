@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using OpenCodeDemo.ViewModels;
 
 namespace OpenCodeDemo.Views;

@@ -6,36 +6,35 @@ using log4net.Repository;
 using log4net.Repository.Hierarchy;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Reflection;
 
 namespace OpenCodeDemo.Services;
 
-public class LogEntry
-{
-    public DateTime Timestamp { get; set; }
-    public string Message { get; set; } = string.Empty;
-    public StepLogLevel Level { get; set; }
-}
-
 public class LogService : BindableBase, ILogService
 {
     private static ILog? _log;
     private static readonly object _logInitLock = new();
+    private readonly List<ILogAppender> _appenders = new();
     private readonly object _lock = new();
     private string _logMessages = string.Empty;
-    private ObservableCollection<LogEntry> _logEntries = new();
+
+    public StepLogLevel CurrentLevel { get; set; } = StepLogLevel.DEBUG;
+
+    public ObservableCollection<LogEntry> LogEntries
+    {
+        get
+        {
+            var appender = _appenders.FirstOrDefault(a => a is MemoryAppender) as MemoryAppender;
+            return appender?.Entries ?? new ObservableCollection<LogEntry>();
+        }
+    }
 
     public string LogMessages
     {
         get => _logMessages;
         private set => SetProperty(ref _logMessages, value);
-    }
-
-    public ObservableCollection<LogEntry> LogEntries
-    {
-        get => _logEntries;
-        private set => SetProperty(ref _logEntries, value);
     }
 
     public string LogFileName
@@ -63,6 +62,11 @@ public class LogService : BindableBase, ILogService
     public LogService()
     {
         ConfigureLog4Net();
+    }
+
+    public void AddAppender(ILogAppender appender)
+    {
+        _appenders.Add(appender);
     }
 
     private static void ConfigureLog4Net()
@@ -141,6 +145,8 @@ public class LogService : BindableBase, ILogService
 
     public void AppendLog(string message, StepLogLevel level = StepLogLevel.INFO)
     {
+        if (level < CurrentLevel) return;
+
         var entry = new LogEntry
         {
             Timestamp = DateTime.Now,
@@ -163,15 +169,12 @@ public class LogService : BindableBase, ILogService
                 _ => Level.Info
             };
             _log?.Logger.Log(MethodBase.GetCurrentMethod()?.DeclaringType, log4netLevel, message, null);
-        }
 
-        System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
-        {
-            lock (_lock)
+            foreach (var appender in _appenders)
             {
-                LogEntries.Add(entry);
+                appender.Append(entry);
             }
-        });
+        }
     }
 
     public void ClearLog()
@@ -179,10 +182,10 @@ public class LogService : BindableBase, ILogService
         lock (_lock)
         {
             LogMessages = string.Empty;
-            System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+            foreach (var appender in _appenders)
             {
-                LogEntries.Clear();
-            });
+                appender.Clear();
+            }
         }
     }
 
@@ -200,7 +203,7 @@ public class LogService : BindableBase, ILogService
             string content;
             lock (_lock)
             {
-                content = LogMessages;
+                content = _logMessages;
             }
             System.IO.File.WriteAllText(dialog.FileName, content);
         }

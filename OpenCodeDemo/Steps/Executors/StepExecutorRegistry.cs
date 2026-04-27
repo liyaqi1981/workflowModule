@@ -19,7 +19,7 @@ public class StepExecutorRegistry : IStepExecutorRegistry
     private readonly List<StepDefinition> _stepDefinitions = new();
 
     private readonly IServiceRegistry _registry;
-    private readonly ILogService _log;
+    private readonly ILogger _log;
 
     public StepExecutorRegistry()
     {
