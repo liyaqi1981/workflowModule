@@ -305,7 +305,7 @@
 
         <!-- Log Panel -->
         <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource CardBorder}" Padding="5">
-            <ListBox ItemsSource="{Binding LogService.LogEntries}"
+            <ListBox ItemsSource="{Binding LogEntries}"
                      VirtualizingPanel.IsVirtualizing="True"
                      VirtualizingPanel.VirtualizationMode="Recycling"
                      Background="Transparent" BorderThickness="0"

@@ -63,6 +63,19 @@ container.RegisterSingleton<IWorkflowService, WorkflowService>();
 - `ImageDataStore`: 单例图像数据存储
 - `ServiceLocator`: 静态服务定位器
 
+### 6. Appender 模式
+日志系统采用 Appender 模式实现关注点分离：
+- `ILogger`: 轻量级日志接口，业务代码使用
+- `LogService`: 实现 `ILogger`，管理 appenders，调用 log4net
+- `ILogAppender`: 日志追加器接口
+- `MemoryAppender`: 内存追加器，UI 绑定获取日志条目
+
+```
+业务代码 → ILogger → LogService → [MemoryAppender, FileAppender, ...]
+                           ↓
+                     log4net (文件滚动)
+```
+
 ## 入口点链
 
 ```
@@ -88,8 +101,9 @@ WorkflowViewModel
   │           │     ├── IPGService (SimPGService)
   │           │     ├── ICameraService (SimCameraService)
   │           │     └── IAlgorithmService
-  │           └── ILogService
+  │           └── ILogger
   ├── ILogService
+  ├── ILogAppender (MemoryAppender) ← UI绑定
   └── IWorkflowRepository
         └── SQLite
 ```

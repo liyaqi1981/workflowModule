@@ -20,6 +20,7 @@ public class WorkflowViewModel : BindableBase
     private readonly ILogService _logService;
     private readonly IWorkflowRepository _workflowRepository;
     private readonly IWorkflowDialogService _dialogService;
+    private readonly ILogAppender _logAppender;
     private ObservableCollection<WorkflowStep> _steps = new();
     private WorkflowStep? _selectedStep;
     private StepConfigBase? _selectedConfig;
@@ -33,16 +34,27 @@ public class WorkflowViewModel : BindableBase
     private double _totalExecutionTimeMs;
     private bool _hasUnsavedChanges;
 
-    public WorkflowViewModel() : this(new WorkflowService(), new LogService(), new WorkflowRepository(), new WorkflowDialogService())
+    public WorkflowViewModel() : this(
+        new WorkflowService(),
+        new LogService(),
+        new WorkflowRepository(),
+        new WorkflowDialogService(),
+        new MemoryAppender())
     {
     }
 
-    public WorkflowViewModel(IWorkflowService workflowService, ILogService logService, IWorkflowRepository workflowRepository, IWorkflowDialogService dialogService)
+    public WorkflowViewModel(
+        IWorkflowService workflowService,
+        ILogService logService,
+        IWorkflowRepository workflowRepository,
+        IWorkflowDialogService dialogService,
+        ILogAppender logAppender)
     {
         _workflowService = workflowService;
         _logService = logService;
         _workflowRepository = workflowRepository;
         _dialogService = dialogService;
+        _logAppender = logAppender;
         _logService.PropertyChanged += OnLogServicePropertyChanged;
 
         AddStepCommand = new DelegateCommand<StepDefinition>(AddStep);
@@ -138,6 +150,7 @@ public class WorkflowViewModel : BindableBase
     }
 
     public string LogMessages => _logService.LogMessages;
+    public ObservableCollection<LogEntry> LogEntries => _logAppender.Entries;
     public ILogService LogService => _logService;
 
     public bool IsExecuting
@@ -173,7 +186,7 @@ public class WorkflowViewModel : BindableBase
     public double TotalExecutionTimeMs
     {
         get => _totalExecutionTimeMs;
-        set { SetProperty(ref _totalExecutionTimeMs, value); }
+        set => SetProperty(ref _totalExecutionTimeMs, value);
     }
 
     public ObservableCollection<StepDefinition> AvailableSteps { get; } = new();
@@ -229,7 +242,6 @@ public class WorkflowViewModel : BindableBase
             {
                 if (propertyName == "SourceStepId")
                 {
-                    // 返回当前步骤之前的所有获取数据步骤的显示名称
                     var previousGetDataSteps = new List<string>();
                     if (_selectedStep != null)
                     {
@@ -677,7 +689,7 @@ public class WorkflowViewModel : BindableBase
         }
     }
 
-private void NewWorkflow()
+    private void NewWorkflow()
     {
         var result = _dialogService.ShowNewWorkflowDialog(string.Empty, string.Empty);
         if (!result.HasValue || !result.Value.Result) return;

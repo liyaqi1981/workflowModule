@@ -1,8 +1,82 @@
 # 服务层详解
 
+## 日志架构
+
+采用 Appender 模式，实现日志基础设施与业务解耦。
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      业务代码                               │
+│  (StepExecutors, Services, ViewModels)                      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                       ILogger                                │
+│  Debug / Info / Warn / Error                                │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    LogService                               │
+│  - 管理多个 ILogAppender                                    │
+│  - 调用 log4net 写入文件                                    │
+│  - 分发日志到所有 Appender                                  │
+└─────────────────────────────────────────────────────────────┘
+                              │
+              ┌───────────────┼───────────────┐
+              ▼               ▼               ▼
+       ┌────────────┐ ┌────────────┐ ┌────────────┐
+       │ Memory     │ │ File       │ │ Console    │
+       │ Appender   │ │ Appender   │ │ Appender   │
+       └────────────┘ └────────────┘ └────────────┘
+              │                                   │
+              ▼                                   │
+       ┌─────────────────────┐                     │
+       │  UI 绑定 (LogEntries) │                     │
+       └─────────────────────┘                     │
+```
+
+## 接口定义
+
+### ILogger
+轻量级日志接口，业务代码使用。
+```csharp
+public interface ILogger
+{
+    void Debug(string message);
+    void Info(string message);
+    void Warn(string message);
+    void Error(string message);
+    StepLogLevel CurrentLevel { get; set; }
+}
+```
+
+### ILogAppender
+日志追加器接口，可扩展多种输出。
+```csharp
+public interface ILogAppender
+{
+    ObservableCollection<LogEntry> Entries { get; }
+    void Append(LogEntry entry);
+    void Clear();
+}
+```
+
+### LogEntry
+日志条目。
+```csharp
+public class LogEntry
+{
+    public DateTime Timestamp { get; set; }
+    public string Message { get; set; }
+    public StepLogLevel Level { get; set; }
+}
+```
+
 ## LogService
 
-日志服务，实现 `ILogService` 接口。
+实现 `ILogger` 和 `ILogService` 接口。
 
 ### 配置
 - 位置: `%APPDATA%\OpenCodeDemo\app.ini`
@@ -15,12 +89,19 @@
 - ERROR
 
 ### 输出
-1. 内存 `ObservableCollection<LogEntry>` (UI绑定)
-2. 文件系统 (`AppendToFile()`)
+1. **内存**: 通过 `MemoryAppender` 存储，`LogEntries` 属性供 UI 绑定
+2. **文件**: 通过 log4net `RollingFileAppender` 写入
 
-### 格式
-```
-[{timestamp}] [{level}] {message}
+## MemoryAppender
+
+内存追加器，UI 绑定到此获取日志条目。
+```csharp
+public class MemoryAppender : ILogAppender
+{
+    public ObservableCollection<LogEntry> Entries { get; }
+    public void Append(LogEntry entry);
+    public void Clear();
+}
 ```
 
 ## ServiceRegistry
@@ -34,28 +115,13 @@
 | 相机 | ICameraService | SimCameraService |
 | 算法 | IAlgorithmService | SimAlgorithmService, SaveImageAlgorithmService |
 
-### 服务方法
-
-**SimPGService:**
-- `PowerOn()` / `PowerOff()`
-- `CutTopImage()` / `CutBottomImage()`
-- `CutImageByName(name)`
-
-**SimCameraService:**
-- `CaptureImage()` - 从 `data/test.tif` 读取
-
-**SimAlgorithmService:**
-- `BlobDetect()`
-- `EdgeMatch()`
-- `TemplateMatch()`
-
 ## ImageDataStore
 
 单例图像数据存储，负责步骤间图像数据传递。
 
 ```csharp
 // 存储
-ImageDataStore.Instance.Set(image, key);  // key = "{stepIndex + 1}. {stepName}"
+ImageDataStore.Instance.Set(image, key);
 // 获取
 ImageDataStore.Instance.Get(sourceStepId);
 ```
@@ -65,32 +131,7 @@ ImageDataStore.Instance.Get(sourceStepId);
 SQLite持久化，使用 **SqlSugar ORM** 框架。
 
 - 表: `workflows`
-- 存储格式: JSON序列化 `WorkflowStepsDto`
-
-### SqlSugar 实体
-```csharp
-[SugarTable("Workflows")]
-public class WorkflowEntity
-{
-    [SugarColumn(ColumnName = "Id", IsPrimaryKey = true)]
-    public string Id { get; set; }
-
-    [SugarColumn(ColumnName = "Name", IsNullable = false)]
-    public string Name { get; set; }
-
-    [SugarColumn(ColumnName = "Description")]
-    public string? Description { get; set; }
-
-    [SugarColumn(ColumnName = "StepsJson")]
-    public string StepsJson { get; set; }
-
-    [SugarColumn(ColumnName = "CreatedAt")]
-    public DateTime CreatedAt { get; set; }
-
-    [SugarColumn(ColumnName = "UpdatedAt")]
-    public DateTime UpdatedAt { get; set; }
-}
-```
+- 存储格式: JSON序列化
 
 ## AppConfig
 
@@ -106,4 +147,3 @@ Path=logs
 - `Load()` - 加载配置
 - `Save()` - 保存配置
 - `GetLogFilePath()` - 获取日志路径
-- `GetFullLogFilePath()` - 获取完整日志文件路径
