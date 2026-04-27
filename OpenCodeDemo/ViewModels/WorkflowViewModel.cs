@@ -2,11 +2,13 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using OpenCodeDemo.Services;
 using OpenCodeDemo.Steps.Factory;
 using OpenCodeDemo.Steps.Models;
+using OpenCodeDemo.Views;
 using Prism.Commands;
 using Prism.Mvvm;
 
@@ -17,6 +19,7 @@ public class WorkflowViewModel : BindableBase
     private readonly IWorkflowService _workflowService;
     private readonly ILogService _logService;
     private readonly IWorkflowRepository _workflowRepository;
+    private readonly IWorkflowDialogService _dialogService;
     private ObservableCollection<WorkflowStep> _steps = new();
     private WorkflowStep? _selectedStep;
     private StepConfigBase? _selectedConfig;
@@ -30,15 +33,16 @@ public class WorkflowViewModel : BindableBase
     private double _totalExecutionTimeMs;
     private bool _hasUnsavedChanges;
 
-    public WorkflowViewModel() : this(new WorkflowService(), new LogService(), new WorkflowRepository())
+    public WorkflowViewModel() : this(new WorkflowService(), new LogService(), new WorkflowRepository(), new WorkflowDialogService())
     {
     }
 
-    public WorkflowViewModel(IWorkflowService workflowService, ILogService logService, IWorkflowRepository workflowRepository)
+    public WorkflowViewModel(IWorkflowService workflowService, ILogService logService, IWorkflowRepository workflowRepository, IWorkflowDialogService dialogService)
     {
         _workflowService = workflowService;
         _logService = logService;
         _workflowRepository = workflowRepository;
+        _dialogService = dialogService;
         _logService.PropertyChanged += OnLogServicePropertyChanged;
 
         AddStepCommand = new DelegateCommand<StepDefinition>(AddStep);
@@ -673,15 +677,29 @@ public class WorkflowViewModel : BindableBase
         }
     }
 
-    private void NewWorkflow()
+private void NewWorkflow()
     {
-        WorkflowName = string.Empty;
-        WorkflowDescription = string.Empty;
+        var result = _dialogService.ShowNewWorkflowDialog(string.Empty, string.Empty);
+        if (!result.HasValue || !result.Value.Result) return;
+
+        while (_workflowRepository.WorkflowExists(result.Value.WorkflowName))
+        {
+            _logService.Warn("该流程名称已存在，请使用其他名称");
+            result = _dialogService.ShowNewWorkflowDialog(string.Empty, result.Value.WorkflowDescription);
+            if (!result.HasValue || !result.Value.Result) return;
+        }
+
+        WorkflowName = result.Value.WorkflowName;
+        WorkflowDescription = result.Value.WorkflowDescription;
         SelectedSavedWorkflowName = string.Empty;
         Steps.Clear();
         SelectedStep = null;
         UpdateStepIndices();
+        _hasUnsavedChanges = false;
         ((DelegateCommand)ExecuteWorkflowCommand).RaiseCanExecuteChanged();
+        ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
+        ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
+        RefreshSavedWorkflowNames();
         _logService.Info("已创建新流程");
     }
 
@@ -690,7 +708,20 @@ public class WorkflowViewModel : BindableBase
         if (Steps.Count == 0) return;
 
         var originalName = WorkflowName;
-        var newName = string.IsNullOrWhiteSpace(originalName) ? "Workflow_copy" : originalName + "_copy";
+        var suggestedName = string.IsNullOrWhiteSpace(originalName) ? "Workflow_copy" : originalName + "_copy";
+
+        var result = _dialogService.ShowNewWorkflowDialog(suggestedName, WorkflowDescription);
+        if (!result.HasValue || !result.Value.Result) return;
+
+        while (_workflowRepository.WorkflowExists(result.Value.WorkflowName))
+        {
+            _logService.Warn("该流程名称已存在，请使用其他名称");
+            result = _dialogService.ShowNewWorkflowDialog(suggestedName, WorkflowDescription);
+            if (!result.HasValue || !result.Value.Result) return;
+        }
+
+        var newName = result.Value.WorkflowName;
+        var newDescription = result.Value.WorkflowDescription;
 
         var newSteps = new ObservableCollection<WorkflowStep>();
         foreach (var step in Steps)
@@ -717,7 +748,7 @@ public class WorkflowViewModel : BindableBase
         }
 
         WorkflowName = newName;
-        WorkflowDescription = WorkflowDescription;
+        WorkflowDescription = newDescription;
         Steps = newSteps;
         SelectedStep = newSteps.FirstOrDefault();
         SelectedSavedWorkflowName = string.Empty;
@@ -726,6 +757,7 @@ public class WorkflowViewModel : BindableBase
         ((DelegateCommand)CopyWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)SaveWorkflowCommand).RaiseCanExecuteChanged();
         ((DelegateCommand)RemoveStepCommand).RaiseCanExecuteChanged();
+        RefreshSavedWorkflowNames();
         _logService.Info($"已复制流程: {originalName} -> {newName}");
     }
 

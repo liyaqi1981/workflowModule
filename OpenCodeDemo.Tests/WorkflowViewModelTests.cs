@@ -8,6 +8,14 @@ using System.Text.Json.Serialization;
 
 namespace OpenCodeDemo.Tests;
 
+public class MockWorkflowDialogService : IWorkflowDialogService
+{
+    public (bool Result, string WorkflowName, string WorkflowDescription)? ShowNewWorkflowDialog(string suggestedName, string suggestedDescription)
+    {
+        return (true, string.IsNullOrEmpty(suggestedName) ? "New Workflow" : suggestedName, suggestedDescription);
+    }
+}
+
 public class WorkflowViewModelTests
 {
     private WorkflowViewModel CreateViewModel()
@@ -15,7 +23,7 @@ public class WorkflowViewModelTests
         var log = new LogService();
         var registry = new ServiceRegistry(log);
         ServiceLocator.Initialize(registry, log);
-        return new WorkflowViewModel();
+        return new WorkflowViewModel(new WorkflowService(), log, new WorkflowRepository(), new MockWorkflowDialogService());
     }
 
     [Fact]

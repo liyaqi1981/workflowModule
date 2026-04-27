@@ -1,6 +1,13 @@
+using log4net;
+using log4net.Appender;
+using log4net.Core;
+using log4net.Layout;
+using log4net.Repository;
+using log4net.Repository.Hierarchy;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Reflection;
 
 namespace OpenCodeDemo.Services;
 
@@ -13,11 +20,11 @@ public class LogEntry
 
 public class LogService : BindableBase, ILogService
 {
+    private static ILog? _log;
+    private static readonly object _logInitLock = new();
     private readonly object _lock = new();
     private string _logMessages = string.Empty;
     private ObservableCollection<LogEntry> _logEntries = new();
-    private string _currentLogFilePath = string.Empty;
-    private string _currentLogDate = string.Empty;
 
     public string LogMessages
     {
@@ -38,7 +45,7 @@ public class LogService : BindableBase, ILogService
         {
             AppConfig.LogFileName = value;
             AppConfig.Save();
-            ResetLogFile();
+            ConfigureLog4Net();
         }
     }
 
@@ -49,16 +56,78 @@ public class LogService : BindableBase, ILogService
         {
             AppConfig.LogPath = value;
             AppConfig.Save();
-            ResetLogFile();
+            ConfigureLog4Net();
         }
     }
 
-    private void ResetLogFile()
+    public LogService()
     {
-        lock (_lock)
+        ConfigureLog4Net();
+    }
+
+    private static void ConfigureLog4Net()
+    {
+        lock (_logInitLock)
         {
-            _currentLogFilePath = string.Empty;
-            _currentLogDate = string.Empty;
+            var logPath = AppConfig.LogPath;
+            var logFileName = AppConfig.LogFileName;
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            var fullLogDir = Path.GetFullPath(Path.Combine(baseDir, logPath));
+
+            if (!Directory.Exists(fullLogDir))
+            {
+                Directory.CreateDirectory(fullLogDir);
+            }
+
+            var logFile = Path.Combine(fullLogDir, logFileName);
+
+            const string repositoryName = "OpenCodeDemoRepository";
+            Hierarchy? repository = null;
+
+            try
+            {
+                repository = LogManager.GetRepository(repositoryName) as Hierarchy;
+            }
+            catch
+            {
+            }
+
+            if (repository == null)
+            {
+                repository = new Hierarchy();
+                LogManager.CreateRepository(repositoryName);
+                repository = LogManager.GetRepository(repositoryName) as Hierarchy;
+            }
+
+            if (repository != null)
+            {
+                repository.Root.RemoveAllAppenders();
+
+                var rollingFileAppender = new RollingFileAppender
+                {
+                    Name = "DynamicRollingFileAppender",
+                    File = logFile,
+                    AppendToFile = true,
+                    RollingStyle = RollingFileAppender.RollingMode.Date,
+                    DatePattern = "_yyyy-MM-dd\".log\"",
+                    StaticLogFileName = false,
+                    LockingModel = new FileAppender.MinimalLock()
+                };
+
+                var patternLayout = new PatternLayout
+                {
+                    ConversionPattern = "%date [%level] %message%n"
+                };
+                patternLayout.ActivateOptions();
+                rollingFileAppender.Layout = patternLayout;
+
+                rollingFileAppender.ActivateOptions();
+                repository.Root.AddAppender(rollingFileAppender);
+                repository.Root.Level = Level.Debug;
+                repository.Configured = true;
+
+                _log = LogManager.GetLogger(repositoryName, MethodBase.GetCurrentMethod()?.DeclaringType ?? typeof(LogService));
+            }
         }
     }
 
@@ -84,7 +153,16 @@ public class LogService : BindableBase, ILogService
             var timestamp = entry.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff");
             var logLine = $"[{timestamp}] [{level}] {message}\n";
             LogMessages += logLine;
-            AppendToFile(logLine);
+
+            var log4netLevel = level switch
+            {
+                StepLogLevel.DEBUG => Level.Debug,
+                StepLogLevel.INFO => Level.Info,
+                StepLogLevel.WARNING => Level.Warn,
+                StepLogLevel.ERROR => Level.Error,
+                _ => Level.Info
+            };
+            _log?.Logger.Log(MethodBase.GetCurrentMethod()?.DeclaringType, log4netLevel, message, null);
         }
 
         System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
@@ -94,37 +172,6 @@ public class LogService : BindableBase, ILogService
                 LogEntries.Add(entry);
             }
         });
-    }
-
-    private void AppendToFile(string logLine)
-    {
-        var fileName = AppConfig.LogFileName;
-        if (string.IsNullOrWhiteSpace(fileName))
-            return;
-
-        var today = DateTime.Now.ToString("yyyy-MM-dd");
-        var baseName = Path.GetFileNameWithoutExtension(fileName);
-        var extension = Path.GetExtension(fileName);
-        var newFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AppConfig.LogPath, $"{baseName}_{today}{extension}");
-
-        try
-        {
-            if (_currentLogFilePath != newFilePath)
-            {
-                _currentLogFilePath = newFilePath;
-                _currentLogDate = today;
-                var dir = Path.GetDirectoryName(newFilePath);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-            }
-
-            File.AppendAllText(_currentLogFilePath, logLine);
-        }
-        catch
-        {
-        }
     }
 
     public void ClearLog()
