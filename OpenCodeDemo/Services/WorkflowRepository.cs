@@ -1,6 +1,6 @@
-using MySqlConnector;
-using OpenCodeDemo.Steps.Models;
+﻿using OpenCodeDemo.Steps.Models;
 using SqlSugar;
+using System.IO;
 
 namespace OpenCodeDemo.Services;
 
@@ -88,7 +88,7 @@ public class WorkflowRepository : IWorkflowRepository
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"数据库连接失败: {ex.Message}", ex);
+            throw new InvalidOperationException($"���ݿ�����ʧ��: {ex.Message}", ex);
         }
     }
 
