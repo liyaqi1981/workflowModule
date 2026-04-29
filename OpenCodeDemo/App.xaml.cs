@@ -21,17 +21,12 @@ public partial class App : PrismApplication
         {
             AppConfig.Load();
 
-            var memoryAppender = new MemoryAppender();
-            var logService = new LogService();
-            logService.AddAppender(memoryAppender);
-
-            var registry = new ServiceRegistry(logService);
+            var log = new LogService();
+            var registry = new ServiceRegistry(log);
             var imageStore = new ImageDataStore();
-            ServiceLocator.Initialize(registry, logService);
+            ServiceLocator.Initialize(registry, log);
 
-            containerRegistry.RegisterInstance<ILogger>(logService);
-            containerRegistry.RegisterInstance<ILogService>(logService);
-            containerRegistry.RegisterInstance<ILogAppender>(memoryAppender);
+            containerRegistry.RegisterInstance<ILogService>(log);
             containerRegistry.RegisterInstance<IServiceRegistry>(registry);
             containerRegistry.RegisterInstance<IImageDataStore>(imageStore);
             containerRegistry.RegisterInstance<IWorkflowRepository>(new WorkflowRepository());

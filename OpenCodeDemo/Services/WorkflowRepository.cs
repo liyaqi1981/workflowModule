@@ -1,4 +1,5 @@
-﻿using OpenCodeDemo.Steps.Models;
+﻿using MySqlConnector;
+using OpenCodeDemo.Steps.Models;
 using SqlSugar;
 using System.IO;
 
